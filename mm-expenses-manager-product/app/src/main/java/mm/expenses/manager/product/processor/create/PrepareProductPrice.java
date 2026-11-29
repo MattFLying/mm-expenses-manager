@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.create;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -18,15 +17,21 @@ import java.time.Instant;
  * Prepares new product price.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class PrepareProductPrice extends CreateProductChain {
 
     final static String PRODUCT_PRICE_KEY = "price";
 
-    private final ProductRepository repository;
     private final ProductPriceService priceService;
     private final ProductAsyncHandler asyncHandler;
     private final Instant creationTime;
+
+    PrepareProductPrice(final ProductRepository repository, final ProductPriceService priceService, final ProductAsyncHandler asyncHandler, final Instant creationTime) {
+        super(repository);
+
+        this.priceService = priceService;
+        this.asyncHandler = asyncHandler;
+        this.creationTime = creationTime;
+    }
 
     @Override
     public Product handleRequest(final CreateProductRequest request) {

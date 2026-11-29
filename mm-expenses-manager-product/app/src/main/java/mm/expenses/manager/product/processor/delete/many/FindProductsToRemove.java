@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.delete.many;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -21,19 +20,24 @@ import java.util.stream.Collectors;
  * Finds requested products to be removed.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class FindProductsToRemove extends DeleteMultipleProductsChain<Set<UUID>> {
 
     final static String PRODUCTS_TO_REMOVE_KEY = "toRemove";
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant deletionTime;
+
+    FindProductsToRemove(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant deletionTime) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.deletionTime = deletionTime;
+    }
 
     @Override
     public List<Product> handleRequest(final Set<UUID> ids) {
         try {
-            final var toRemove = repository.findAllByIdInAndIsDeleted(ids, false);
+            final var toRemove = findProductsByIds(ids, false);
             if (toRemove.size() != ids.size()) {
                 final var notFoundIds = toRemove.stream()
                         .map(Product::getId)

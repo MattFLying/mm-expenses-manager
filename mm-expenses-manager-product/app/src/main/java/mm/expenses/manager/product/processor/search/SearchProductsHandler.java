@@ -3,8 +3,8 @@ package mm.expenses.manager.product.processor.search;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
-import mm.expenses.manager.common.utils.chain.ChainCommandExecution;
 import mm.expenses.manager.common.utils.processor.ProcessorHandler;
+import mm.expenses.manager.common.web.chain.SecuredChainCommandExecution;
 import mm.expenses.manager.product.core.ProductFilterView;
 import mm.expenses.manager.product.core.ProductFilterViewRepository;
 import mm.expenses.manager.product.core.ProductMapper;
@@ -38,15 +38,28 @@ class SearchProductsHandler extends BaseProductHandler {
 
     @Override
     public ProcessorHandler.Response handle(final ProcessorHandler.Request request) {
-        final var chain = ChainCommandExecution.build(
-                new PrepareSpecificationCriterias(repository, specificationHandler, priceConverter),
-                new SearchProductsByCriteria(repository, priceConverter),
-                new ConvertPricesForSearchProducts(priceConverter),
-                new PrepareSearchProductsResult()
-        );
-        return Response.builder()
-                .pagedFilteredResponse((Page<ProductFilterView>) chain.handleRequest(request.getRequest()))
-                .build();
+        try {
+            if (request instanceof ProductHandler.Request findRequest) {
+                final var securityContext = findRequest.getSecurityContext();
+                final var chain = SecuredChainCommandExecution.build(
+                        securityContext,
+                        new PrepareSpecificationCriterias(repository, specificationHandler, priceConverter),
+                        new SearchProductsByCriteria(repository, priceConverter),
+                        new ConvertPricesForSearchProducts(repository, priceConverter),
+                        new PrepareSearchProductsResult(repository)
+                );
+
+                return Response.builder()
+                        .pagedFilteredResponse((Page<ProductFilterView>) chain.handleRequest(request.getRequest()))
+                        .build();
+            }
+            throw new ProcessorHandler.ProcessorHandlerException(ProductExceptionMessage.PRODUCTS_CANNOT_BE_FOUND.getMessage());
+        } catch (final ApiException exception) {
+            throw exception;
+        } catch (final Exception exception) {
+            log.error("Unknown find single order error occurred.", exception);
+            throw new ApiConflictException(ProductExceptionMessage.PRODUCTS_CANNOT_BE_FOUND.withParameters(request.getId()), exception);
+        }
     }
 
     @Override

@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.update;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -18,12 +17,17 @@ import java.time.Instant;
  * Builds the updated {@link Product} object and save it into database.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class SaveUpdatedProduct extends UpdateProductChain {
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant modificationTime;
+
+    SaveUpdatedProduct(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant modificationTime) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.modificationTime = modificationTime;
+    }
 
     @Override
     public Product handleRequest(final UpdateProductRequest request) {
@@ -51,7 +55,7 @@ final class SaveUpdatedProduct extends UpdateProductChain {
                     );
 
             if (!hasNext()) {
-                setNextHandler(new AsyncProductUpdate(asyncHandler));
+                setNextHandler(new AsyncProductUpdate(repository, asyncHandler));
             }
             return next.handleRequest(request);
         } catch (final IllegalArgumentException exception) {

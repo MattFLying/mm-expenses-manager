@@ -1,12 +1,12 @@
 package mm.expenses.manager.product.processor.search;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
 import mm.expenses.manager.common.postgresql.filter.EntityFilter;
 import mm.expenses.manager.common.postgresql.specification.criteria.AdditionalCriteriaParameter;
 import mm.expenses.manager.common.utils.i18n.CurrencyCode;
+import mm.expenses.manager.common.web.exception.security.ApiForbiddenException;
 import mm.expenses.manager.product.currency.PriceConverter;
 import mm.expenses.manager.product.exception.ProductExceptionMessage;
 import mm.expenses.manager.product.core.ProductFilterView;
@@ -22,21 +22,27 @@ import java.util.Objects;
  * Prepares specification criterias to find expected products.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class PrepareSpecificationCriterias extends SearchProductsChain {
 
     final static String SPECIFICATION_RESULT_KEY = "specificationResult";
     final static String DEFAULT_CURRENCY_KEY = "defaultCurrency";
 
-    private final ProductFilterViewRepository repository;
     private final ProductFilterViewSpecificationHandler specificationHandler;
     private final PriceConverter priceConverter;
+
+    PrepareSpecificationCriterias(final ProductFilterViewRepository repository, final ProductFilterViewSpecificationHandler specificationHandler, final PriceConverter priceConverter) {
+        super(repository);
+
+        this.specificationHandler = specificationHandler;
+        this.priceConverter = priceConverter;
+    }
 
     @Override
     public Page<ProductFilterView> handleRequest(final EntityFilter queryFilter) {
         try {
             Objects.requireNonNull(queryFilter, "Query filter cannot be null.");
 
+            checkPermissions((ProductFilter) queryFilter);
             final var defaultCurrency = priceConverter.getDefaultCurrency();
             context.addArgument(DEFAULT_CURRENCY_KEY, defaultCurrency);
 
@@ -51,7 +57,7 @@ final class PrepareSpecificationCriterias extends SearchProductsChain {
             context.addArgument(SPECIFICATION_RESULT_KEY, specificationResult);
 
             if (!hasNext()) {
-                setNextHandler(new SearchProductsByCriteria(repository, priceConverter));
+                setNextHandler(new SearchProductsByCriteria(viewRepository, priceConverter));
             }
             return next.handleRequest(queryFilter);
         } catch (final ApiException exception) {
@@ -59,6 +65,22 @@ final class PrepareSpecificationCriterias extends SearchProductsChain {
         } catch (final Exception exception) {
             log.error("Unknown products search error occurred.", exception);
             throw new ApiConflictException(ProductExceptionMessage.PRODUCTS_CANNOT_BE_FOUND, exception);
+        }
+    }
+
+    private void checkPermissions(final ProductFilter orderFilter) {
+        if (isSecured()) {
+            final var permissions = getPermissions();
+
+            if (orderFilter.shouldSearchAllProducts()) {
+                if (!permissions.contains(this.fullPermission)) {
+                    throw new ApiForbiddenException(ProductExceptionMessage.PRODUCT_NO_PERMISSION);
+                }
+            } else {
+                if (!permissions.contains(this.ownPermission)) {
+                    throw new ApiForbiddenException(ProductExceptionMessage.PRODUCT_NO_PERMISSION);
+                }
+            }
         }
     }
 

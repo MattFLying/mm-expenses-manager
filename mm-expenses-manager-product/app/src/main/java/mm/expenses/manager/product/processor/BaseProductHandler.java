@@ -5,6 +5,7 @@ import lombok.experimental.SuperBuilder;
 import mm.expenses.manager.common.utils.i18n.CurrencyCode;
 import mm.expenses.manager.common.utils.processor.ProcessorHandler;
 import mm.expenses.manager.common.utils.processor.ProcessorType;
+import mm.expenses.manager.common.web.security.SecurityContext;
 import mm.expenses.manager.product.core.Product;
 import mm.expenses.manager.product.core.ProductFilterView;
 import mm.expenses.manager.product.core.ProductMapper;
@@ -34,6 +35,8 @@ public abstract class BaseProductHandler extends ProcessorHandler {
         private Boolean shouldConvertCurrency;
 
         private CurrencyCode expectedCurrency;
+
+        private SecurityContext securityContext;
 
         public boolean isDeleted() {
             return Objects.nonNull(isDeleted) && isDeleted;

@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.delete.single;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -11,6 +10,7 @@ import mm.expenses.manager.product.core.ProductAsyncHandler;
 import mm.expenses.manager.product.core.ProductRepository;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -18,25 +18,29 @@ import java.util.UUID;
  * Finds requested product to be removed.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class FindProductToRemove extends DeleteProductByIdChain {
 
     final static String PRODUCT_KEY = "product";
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant deletionTime;
+
+    FindProductToRemove(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant deletionTime) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.deletionTime = deletionTime;
+    }
 
     @Override
     public Product handleRequest(final UUID productId) {
         try {
-            repository.findByIdAndIsDeleted(productId, false)
-                    .ifPresentOrElse(
-                            product -> context.addArgument(PRODUCT_KEY, product),
-                            () -> {
-                                throw new ApiNotFoundException(ProductExceptionMessage.PRODUCT_NOT_FOUND.withParameters(productId));
-                            }
-                    );
+            final var existingProduct = findProductById(productId, false);
+            if (Objects.isNull(existingProduct)) {
+                throw new ApiNotFoundException(ProductExceptionMessage.PRODUCT_NOT_FOUND.withParameters(productId));
+            }
+
+            context.addArgument(PRODUCT_KEY, existingProduct);
 
             if (!hasNext()) {
                 setNextHandler(new DeleteSingleProduct(repository, asyncHandler, deletionTime));

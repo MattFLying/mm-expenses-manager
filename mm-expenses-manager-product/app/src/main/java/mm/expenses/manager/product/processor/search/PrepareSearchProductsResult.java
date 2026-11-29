@@ -1,12 +1,12 @@
 package mm.expenses.manager.product.processor.search;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
 import mm.expenses.manager.common.postgresql.filter.EntityFilter;
 import mm.expenses.manager.common.utils.chain.ChainCommandExecution;
 import mm.expenses.manager.common.utils.i18n.CurrencyCode;
+import mm.expenses.manager.product.core.ProductFilterViewRepository;
 import mm.expenses.manager.product.exception.ProductExceptionMessage;
 import mm.expenses.manager.product.core.ProductFilterView;
 import org.springframework.data.domain.Page;
@@ -22,8 +22,11 @@ import java.util.Objects;
  * Execute prepared criterias to search expected products.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class PrepareSearchProductsResult extends SearchProductsChain {
+
+    PrepareSearchProductsResult(final ProductFilterViewRepository repository) {
+        super(repository);
+    }
 
     @Override
     public void setNextHandler(final ChainCommandExecution<EntityFilter, Page<ProductFilterView>> nextStep) {

@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.postgresql.filter.EntityFilter;
 import mm.expenses.manager.common.utils.i18n.CurrencyCode;
 import mm.expenses.manager.common.utils.processor.ProcessorType;
+import mm.expenses.manager.common.web.security.SecurityContext;
 import mm.expenses.manager.product.api.product.model.CreateProductRequest;
 import mm.expenses.manager.product.api.product.model.ProductPage;
 import mm.expenses.manager.product.api.product.model.ProductResponse;
@@ -41,8 +42,8 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductResponse create(final CreateProductRequest request, final CurrencyCode defaultCurrency) {
-        final var requestedData = requestOf(request, defaultCurrency);
+    public ProductResponse create(final SecurityContext securityContext, final CreateProductRequest request, final CurrencyCode defaultCurrency) {
+        final var requestedData = requestOf(securityContext, request, defaultCurrency);
         final var handler = getHandler(BaseProductHandler.Type.CREATE_PRODUCT);
         final var result = handler.handleDecorated(requestedData);
 
@@ -59,8 +60,8 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductResponse update(final UUID productId, final UpdateProductRequest request, final CurrencyCode defaultCurrency) {
-        final var requestedData = requestOf(productId, request, defaultCurrency);
+    public ProductResponse update(final SecurityContext securityContext, final UUID productId, final UpdateProductRequest request, final CurrencyCode defaultCurrency) {
+        final var requestedData = requestOf(securityContext, productId, request, defaultCurrency);
         final var handler = getHandler(BaseProductHandler.Type.UPDATE_PRODUCT);
         final var result = handler.handleDecorated(requestedData);
 
@@ -79,16 +80,16 @@ public class ProductService {
         handler.handle(null);
     }
 
-    public Product delete(final UUID productId) {
-        final var requestedData = requestOf(productId);
+    public Product delete(final SecurityContext securityContext, final UUID productId) {
+        final var requestedData = requestOf(securityContext, productId);
         final var handler = getHandler(BaseProductHandler.Type.DELETE_SINGLE_PRODUCT);
         final var result = handler.handle(requestedData);
 
         return result.mapResponse(Product.class);
     }
 
-    public void delete(final Set<UUID> productIds) {
-        final var requestedData = requestOf(productIds);
+    public void delete(final SecurityContext securityContext, final Set<UUID> productIds) {
+        final var requestedData = requestOf(securityContext, productIds);
         final var handler = getHandler(BaseProductHandler.Type.DELETE_MANY_PRODUCTS);
         handler.handle(requestedData);
     }
@@ -101,8 +102,8 @@ public class ProductService {
         return result.mapResponse(Product.class);
     }
 
-    public ProductResponse findById(final UUID productId, final Boolean isDeleted, final CurrencyCode defaultCurrency) {
-        final var requestedData = requestOf(productId, isDeleted, defaultCurrency);
+    public ProductResponse findById(final SecurityContext securityContext, final UUID productId, final Boolean isDeleted, final CurrencyCode defaultCurrency) {
+        final var requestedData = requestOf(securityContext, productId, isDeleted, defaultCurrency);
         final var handler = getHandler(BaseProductHandler.Type.FIND_PRODUCT);
         final var result = handler.handleDecorated(requestedData);
 
@@ -117,8 +118,8 @@ public class ProductService {
         return ((BaseProductHandler.Response) result).getPagedResponse();
     }
 
-    public ProductPage search(final EntityFilter queryFilter, final CurrencyCode defaultCurrency) {
-        final var requestedData = requestOf(queryFilter, defaultCurrency);
+    public ProductPage search(final SecurityContext securityContext, final EntityFilter queryFilter, final CurrencyCode defaultCurrency) {
+        final var requestedData = requestOf(securityContext, queryFilter, defaultCurrency);
         final var handler = getHandler(BaseProductHandler.Type.SEARCH_PRODUCTS);
         final var result = handler.handleDecorated(requestedData);
 
@@ -140,16 +141,36 @@ public class ProductService {
         return BaseProductHandler.Request.builder().request(request).build();
     }
 
+    private BaseProductHandler.Request requestOf(final SecurityContext securityContext, final Object request) {
+        return BaseProductHandler.Request.builder().securityContext(securityContext).request(request).build();
+    }
+
     private BaseProductHandler.Request requestOf(final Object request, final CurrencyCode defaultCurrency) {
         return BaseProductHandler.Request.builder().request(request).expectedCurrency(defaultCurrency).build();
+    }
+
+    private BaseProductHandler.Request requestOf(final SecurityContext securityContext, final Object request, final CurrencyCode defaultCurrency) {
+        return BaseProductHandler.Request.builder().securityContext(securityContext).request(request).expectedCurrency(defaultCurrency).build();
     }
 
     private BaseProductHandler.Request requestOf(final UUID productId, final Object request) {
         return BaseProductHandler.Request.builder().id(productId).request(request).build();
     }
 
+    private BaseProductHandler.Request requestOf(final SecurityContext securityContext, final UUID productId) {
+        return BaseProductHandler.Request.builder().securityContext(securityContext).id(productId).build();
+    }
+
     private BaseProductHandler.Request requestOf(final UUID productId, final Object request, final CurrencyCode defaultCurrency) {
         return BaseProductHandler.Request.builder().id(productId).request(request).expectedCurrency(defaultCurrency).build();
+    }
+
+    private BaseProductHandler.Request requestOf(final SecurityContext securityContext, final UUID productId, final Object request, final CurrencyCode defaultCurrency) {
+        return BaseProductHandler.Request.builder().securityContext(securityContext).id(productId).request(request).expectedCurrency(defaultCurrency).build();
+    }
+
+    private BaseProductHandler.Request requestOf(final SecurityContext securityContext, final UUID productId, final Boolean isDeleted, final CurrencyCode defaultCurrency) {
+        return BaseProductHandler.Request.builder().securityContext(securityContext).id(productId).isDeleted(isDeleted).expectedCurrency(defaultCurrency).build();
     }
 
     private BaseProductHandler.Request requestOf(final UUID productId, final Boolean isDeleted, final CurrencyCode defaultCurrency) {

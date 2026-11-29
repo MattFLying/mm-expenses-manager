@@ -47,6 +47,10 @@ public class ProductFilterView implements Serializable {
     @SpecificationDetailsAnnotation(canBeFiltered = true, canBeSorted = true)
     private String name;
 
+    @Column(name = "product_created_by")
+    @SpecificationDetailsAnnotation(canBeFiltered = true)
+    private UUID createdBy;
+
     @Column(name = "product_created_at")
     @SpecificationDetailsAnnotation(canBeSorted = true)
     private Instant createdAt;

@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.search;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -19,13 +18,17 @@ import java.util.Objects;
  * Execute prepared criterias to search expected products.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class SearchProductsByCriteria extends SearchProductsChain {
 
     final static String PAGED_PRODUCTS_KEY = "pagedProducts";
 
-    private final ProductFilterViewRepository repository;
     private final PriceConverter priceConverter;
+
+    SearchProductsByCriteria(final ProductFilterViewRepository repository, final PriceConverter priceConverter) {
+        super(repository);
+
+        this.priceConverter = priceConverter;
+    }
 
     @Override
     public Page<ProductFilterView> handleRequest(final EntityFilter queryFilter) {
@@ -35,7 +38,7 @@ final class SearchProductsByCriteria extends SearchProductsChain {
             context.getArgument(PrepareSpecificationCriterias.SPECIFICATION_RESULT_KEY)
                     .ifPresentOrElse(
                             specificationResult -> {
-                                final var pagedProducts = repository.findAll(
+                                final var pagedProducts = viewRepository.findAll(
                                         ((HandledSpecificationResult<ProductFilterView>) specificationResult).specification(),
                                         ((HandledSpecificationResult<ProductFilterView>) specificationResult).pageable()
                                 );
@@ -48,7 +51,7 @@ final class SearchProductsByCriteria extends SearchProductsChain {
                     );
 
             if (!hasNext()) {
-                setNextHandler(new ConvertPricesForSearchProducts(priceConverter));
+                setNextHandler(new ConvertPricesForSearchProducts(viewRepository, priceConverter));
             }
             return next.handleRequest(queryFilter);
         } catch (final ApiException exception) {

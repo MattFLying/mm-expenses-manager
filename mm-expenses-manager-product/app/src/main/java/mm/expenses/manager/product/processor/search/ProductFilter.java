@@ -7,6 +7,10 @@ import mm.expenses.manager.common.postgresql.filter.EntityFilter;
 import mm.expenses.manager.common.postgresql.pagination.sort.PostgreSQLSortOrder;
 import mm.expenses.manager.common.postgresql.specification.Operation;
 import mm.expenses.manager.common.utils.config.PaginationConfig;
+import mm.expenses.manager.common.utils.security.Permission;
+import mm.expenses.manager.common.web.exception.security.ApiForbiddenException;
+import mm.expenses.manager.common.web.security.SecurityContext;
+import mm.expenses.manager.common.web.security.SecurityMode;
 import mm.expenses.manager.product.api.product.model.CurrencyOperationRequest;
 import mm.expenses.manager.product.api.product.model.NumberOperationRequest;
 import mm.expenses.manager.product.api.product.model.TextOperationRequest;
@@ -37,7 +41,10 @@ public class ProductFilter extends EntityFilter {
     public static final String PRICE_CURRENCY_PROPERTY = "price.currency";
     public static final String PRICE_CURRENCY_OPERATION_PROPERTY = "priceCurrencyOperation";
 
+    public static final String USER_ID_PROPERTY = "createdBy";
+
     public static final String IS_PRODUCT_DELETED_PROPERTY = "isProductDeleted";
+    public static final String SHOULD_SEARCH_ALL_PRODUCTS_PROPERTY = "shouldSearchAllProducts";
 
     private String name;
     private TextOperationRequest nameOperation;
@@ -48,10 +55,36 @@ public class ProductFilter extends EntityFilter {
     private String priceCurrency;
     private CurrencyOperationRequest priceCurrencyOperation;
 
+    private Boolean shouldSearchAllProducts;
+    private SecurityContext securityContext;
+
     private PostgreSQLSortOrder sortConfig;
+
+    /**
+     * @return checks if all available products should be returned in search.
+     */
+    public boolean shouldSearchAllProducts() {
+        return Objects.nonNull(shouldSearchAllProducts) && shouldSearchAllProducts;
+    }
 
     @Override
     protected void buildSpecificQueryParameters(final Map<String, String[]> queryParameters) {
+        // first it is required to check if the security is enabled for the application, if not search works for all stored products
+        if (SecurityMode.SECURED.equals(securityContext.getSecurityMode())) {
+            // if this is expected to do not search all possible products just for the currently logged-in user
+            // it is required to assign the id of current user to be used in search
+            if (!shouldSearchAllProducts()) {
+                queryParameters.put(USER_ID_PROPERTY, new String[]{String.valueOf(securityContext.getUserId())});
+            } else {
+                // otherwise if this is expected to search all possible products, this is required
+                // to verify if current user has a required permission to search all possible products
+                // even for other users (admin call)
+                if (!securityContext.getPermissions().contains(Permission.getProductsInfo)) {
+                    throw new ApiForbiddenException(ProductExceptionMessage.PRODUCTS_SEARCH_NO_PERMISSION_FOR_ALL);
+                }
+            }
+        }
+
         buildPagination(queryParameters);
         buildDeleted(queryParameters);
 

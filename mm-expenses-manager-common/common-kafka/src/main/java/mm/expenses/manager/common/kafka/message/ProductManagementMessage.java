@@ -30,6 +30,8 @@ public class ProductManagementMessage implements AsyncBinding {
 
     private Boolean isDeleted;
 
+    private UUID createdBy;
+
     private Instant createdAt;
 
     private Instant lastModifiedAt;

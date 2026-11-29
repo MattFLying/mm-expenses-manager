@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.delete.single;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -17,12 +16,17 @@ import java.util.UUID;
  * Deletes product and its associated models with specific flags.
  */
 @Slf4j
-@RequiredArgsConstructor
 public final class DeleteSingleProduct extends DeleteProductByIdChain {
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant deletionTime;
+
+    DeleteSingleProduct(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant deletionTime) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.deletionTime = deletionTime;
+    }
 
     @Override
     public Product handleRequest(final UUID productId) {

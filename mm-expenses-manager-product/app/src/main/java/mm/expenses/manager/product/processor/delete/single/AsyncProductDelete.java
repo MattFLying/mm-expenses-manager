@@ -1,11 +1,11 @@
 package mm.expenses.manager.product.processor.delete.single;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
 import mm.expenses.manager.common.kafka.AsyncKafkaOperation;
 import mm.expenses.manager.common.utils.chain.ChainCommandExecution;
+import mm.expenses.manager.product.core.ProductRepository;
 import mm.expenses.manager.product.exception.ProductExceptionMessage;
 import mm.expenses.manager.product.core.Product;
 import mm.expenses.manager.product.core.ProductAsyncHandler;
@@ -17,10 +17,15 @@ import java.util.UUID;
  * Process asynchronous communication when product is deleted and stored in database.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class AsyncProductDelete extends DeleteProductByIdChain {
 
     private final ProductAsyncHandler asyncHandler;
+
+    AsyncProductDelete(final ProductRepository repository, final ProductAsyncHandler asyncHandler) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+    }
 
     @Override
     public void setNextHandler(final ChainCommandExecution<UUID, Product> nextStep) {
