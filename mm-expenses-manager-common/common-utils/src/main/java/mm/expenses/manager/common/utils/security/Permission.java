@@ -31,7 +31,20 @@ public enum Permission {
     getOrdersInfo(PermissionGroup.ORDER),
     createOrder(PermissionGroup.ORDER),
     updateOrder(PermissionGroup.ORDER),
-    deleteOrder(PermissionGroup.ORDER);
+    deleteOrder(PermissionGroup.ORDER),
+
+    // products
+    getOwnProductInfo(PermissionGroup.PRODUCT, true),
+    getOwnProductsInfo(PermissionGroup.PRODUCT, true),
+    createOwnProduct(PermissionGroup.PRODUCT, true),
+    updateOwnProduct(PermissionGroup.PRODUCT, true),
+    deleteOwnProduct(PermissionGroup.PRODUCT, true),
+
+    getProductInfo(PermissionGroup.PRODUCT),
+    getProductsInfo(PermissionGroup.PRODUCT),
+    createProduct(PermissionGroup.PRODUCT),
+    updateProduct(PermissionGroup.PRODUCT),
+    deleteProduct(PermissionGroup.PRODUCT);
 
     private final PermissionGroup group;
     private final boolean isInitial;

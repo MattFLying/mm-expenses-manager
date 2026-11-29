@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.create;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -22,18 +21,24 @@ import java.util.Map;
  * Builds the expected {@link Product} object and save it into database.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class SaveCreatedProduct extends CreateProductChain {
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant creationTime;
+
+    SaveCreatedProduct(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant creationTime) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.creationTime = creationTime;
+    }
 
     @Override
     public Product handleRequest(final CreateProductRequest request) {
         try {
             final var newProduct = Product.builder()
                     .name(request.getName())
+                    .createdBy(getUserId())
                     .createdAt(creationTime)
                     .lastModifiedAt(creationTime)
                     .build();
@@ -56,7 +61,7 @@ final class SaveCreatedProduct extends CreateProductChain {
             context.addArgument(ChainCommandExecution.Context.SAVED_KEY, saved);
 
             if (!hasNext()) {
-                setNextHandler(new AsyncProductCreation(asyncHandler));
+                setNextHandler(new AsyncProductCreation(repository, asyncHandler));
             }
             return next.handleRequest(request);
         } catch (final IllegalArgumentException exception) {

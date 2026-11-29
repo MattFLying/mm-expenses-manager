@@ -1,11 +1,11 @@
 package mm.expenses.manager.product.processor.search;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
 import mm.expenses.manager.common.postgresql.filter.EntityFilter;
 import mm.expenses.manager.common.utils.i18n.CurrencyCode;
+import mm.expenses.manager.product.core.ProductFilterViewRepository;
 import mm.expenses.manager.product.currency.PriceConverter;
 import mm.expenses.manager.product.exception.ProductExceptionMessage;
 import mm.expenses.manager.product.core.ProductFilterView;
@@ -20,10 +20,15 @@ import java.util.stream.Collectors;
  * Execute prepared criterias to search expected products.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class ConvertPricesForSearchProducts extends SearchProductsChain {
 
     private final PriceConverter priceConverter;
+
+    ConvertPricesForSearchProducts(final ProductFilterViewRepository repository, final PriceConverter priceConverter) {
+        super(repository);
+
+        this.priceConverter = priceConverter;
+    }
 
     @Override
     public Page<ProductFilterView> handleRequest(final EntityFilter queryFilter) {
@@ -50,7 +55,7 @@ final class ConvertPricesForSearchProducts extends SearchProductsChain {
                     );
 
             if (!hasNext()) {
-                setNextHandler(new PrepareSearchProductsResult());
+                setNextHandler(new PrepareSearchProductsResult(viewRepository));
             }
             return next.handleRequest(queryFilter);
         } catch (final ApiException exception) {

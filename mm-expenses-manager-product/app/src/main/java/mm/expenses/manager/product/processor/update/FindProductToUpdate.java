@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.update;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -12,6 +11,7 @@ import mm.expenses.manager.product.core.ProductAsyncHandler;
 import mm.expenses.manager.product.core.ProductRepository;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -19,14 +19,19 @@ import java.util.UUID;
  * Finds product of given id.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class FindProductToUpdate extends UpdateProductChain {
 
     final static String PRODUCT_KEY = "product";
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant modificationTime;
+
+    FindProductToUpdate(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant modificationTime) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.modificationTime = modificationTime;
+    }
 
     @Override
     public Product handleRequest(final UpdateProductRequest request) {
@@ -34,8 +39,10 @@ final class FindProductToUpdate extends UpdateProductChain {
             context.getArgument(ValidateRequestedProductUpdates.PRODUCT_ID_KEY)
                     .ifPresentOrElse(
                             productId -> {
-                                final var existingProduct = repository.findByIdAndIsDeleted((UUID) productId, false)
-                                        .orElseThrow(() -> new ApiNotFoundException(ProductExceptionMessage.PRODUCT_NOT_FOUND.withParameters(productId)));
+                                final var existingProduct = findProductById((UUID) productId, false);
+                                if (Objects.isNull(existingProduct)) {
+                                    throw new ApiNotFoundException(ProductExceptionMessage.PRODUCT_NOT_FOUND.withParameters(productId));
+                                }
 
                                 context.addArgument(PRODUCT_KEY, existingProduct);
                             },

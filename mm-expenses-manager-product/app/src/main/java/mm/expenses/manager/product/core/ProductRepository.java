@@ -23,4 +23,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     List<Product> findAllByIdInAndIsDeleted(final Set<UUID> ids, final boolean isDeleted);
 
+    Optional<Product> findByIdAndCreatedByAndIsDeleted(final UUID id, final UUID createdBy, final boolean isDeleted);
+
+    List<Product> findAllByIdInAndCreatedByAndIsDeleted(final Set<UUID> ids, final UUID createdBy, final boolean isDeleted);
+
 }

@@ -44,6 +44,10 @@ public class Product implements Serializable {
     @JoinColumn(name = "product_id", insertable = true, updatable = true)
     private List<ProductPrice> prices;
 
+    @Column(name = "created_by")
+    @SpecificationDetailsAnnotation(canBeFiltered = true)
+    private UUID createdBy;
+
     @Column(name = "created_at")
     @SpecificationDetailsAnnotation(canBeSorted = true)
     private Instant createdAt;

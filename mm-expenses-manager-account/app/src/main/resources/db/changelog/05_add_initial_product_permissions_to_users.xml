@@ -1,0 +1,19 @@
+<databaseChangeLog
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <property name="default_admin_user_email" value="mateusz.marek.mucha@gmail.com" dbms="postgresql"/>
+
+    <changeSet id="005" author="mateusz.mucha">
+
+        <sql splitStatements="false" stripComments="false">
+            CALL add_permission_to_users('PRODUCT', 'getOwnProductInfo');
+            CALL add_permission_to_users('PRODUCT', 'getOwnProductsInfo');
+            CALL add_permission_to_users('PRODUCT', 'createOwnProduct');
+            CALL add_permission_to_users('PRODUCT', 'updateOwnProduct');
+            CALL add_permission_to_users('PRODUCT', 'deleteOwnProduct');
+        </sql>
+
+    </changeSet>
+
+</databaseChangeLog>

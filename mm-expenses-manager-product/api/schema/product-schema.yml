@@ -4,7 +4,7 @@ info:
   version: latest
 
 servers:
-  - url: http://localhost:8190
+  - url: http://localhost:8190/api/v1
 
 tags:
   - name: Product
@@ -55,6 +55,13 @@ paths:
           in: query
           required: false
           description: Defines if prices currencies of products should be converted to the default currency. By default it will not be converted.
+          schema:
+            type: boolean
+            default: false
+        - name: shouldSearchAllProducts
+          in: query
+          required: false
+          description: Defines if search should work for all existing products.
           schema:
             type: boolean
             default: false
@@ -124,6 +131,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiErrorMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
 
     post:
       tags:
@@ -148,6 +167,18 @@ paths:
                 $ref: "#/components/schemas/ProductResponse"
         "400":
           description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
           content:
             application/json:
               schema:
@@ -183,6 +214,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProductResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
         "404":
           description: Not Found
           content:
@@ -225,6 +268,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiErrorMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
         "404":
           description: Not Found
           content:
@@ -256,6 +311,18 @@ paths:
       responses:
         "204":
           description: OK
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
         "404":
           description: Not Found
           content:
@@ -280,6 +347,18 @@ paths:
       responses:
         "204":
           description: OK
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
         "404":
           description: Not Found
           content:
@@ -439,6 +518,10 @@ components:
           $ref: '#/components/schemas/PriceResponse'
         details:
           $ref: "#/components/schemas/ProductDetailsRequest"
+        createdBy:
+          type: string
+          format: uuid
+          description: Identifier of user who created the product.
         createdAt:
           type: string
           description: Date when product has been created.

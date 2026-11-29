@@ -22,6 +22,8 @@ public enum ProductExceptionMessage implements ExceptionType {
     PRODUCTS_PRICES_CANNOT_BE_CONVERTED("products-prices-conversion-error", "Products prices cannot be converted"),
     PRODUCT_CANNOT_BE_FOUND("product-found-error", "Product cannot be found"),
     PRODUCTS_CANNOT_BE_FOUND("products-found-error", "Products cannot be found"),
+    PRODUCTS_SEARCH_NO_PERMISSION_FOR_ALL("products-search-all-no-permission", "No permission to search all products."),
+    PRODUCT_NO_PERMISSION("product-no-permission", "No permission to execute this operation."),
 
     // price
     PRICE_VALUE_MISSING_OPERATOR("product-price-missing-operator-for-products-price-value", "Missing operator for products price filtering by products price value."),

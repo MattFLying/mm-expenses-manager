@@ -4,7 +4,7 @@ app:
     version: @project.version@
     description: @project.description@
     active-profile: @active-profile@
-    security-enabled: false
+    security-enabled: true
     port: 8190
     contact:
       name: @developer-name@
@@ -27,6 +27,13 @@ app:
         password: gP_h3cS!Lqu-4
         show-sql: true
         format-sql: true
+    keycloak:
+      hostname: localhost
+      port: 8182
+      url: http://${app.configuration.keycloak.hostname}:${app.configuration.keycloak.port}
+      realm: em-app-realm
+      oauth:
+        client-id: em-api-client
     pagination:
       min-page-number: 0
       default-page-size: 10
@@ -55,6 +62,11 @@ server:
   port: ${app.configuration.port}
 
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${app.configuration.keycloak.url}/realms/${app.configuration.keycloak.realm}
   application:
     name: ${app.configuration.name}
   profiles:
@@ -107,6 +119,8 @@ springdoc:
     disable-swagger-default-url: ${app.configuration.api.disable-default-url}
     tags-sorter: alpha
     operations-sorter: alpha
+    oauth:
+      client-id: ${app.configuration.keycloak.oauth.client-id}
   api-docs:
     path: ${app.configuration.api.url}
 

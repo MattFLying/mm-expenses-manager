@@ -3,8 +3,8 @@ package mm.expenses.manager.product.processor.create;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
-import mm.expenses.manager.common.utils.chain.ChainCommandExecution;
 import mm.expenses.manager.common.utils.processor.ProcessorHandler;
+import mm.expenses.manager.common.web.chain.SecuredChainCommandExecution;
 import mm.expenses.manager.product.core.Product;
 import mm.expenses.manager.product.core.ProductAsyncHandler;
 import mm.expenses.manager.product.core.ProductMapper;
@@ -46,16 +46,30 @@ public class CreateProductHandler extends ProductHandler {
     @Transactional
     @Override
     public ProcessorHandler.Response handle(final ProcessorHandler.Request request) {
-        final var now = Instant.now();
-        final var chain = ChainCommandExecution.build(
-                new PrepareProductDetails(repository, priceService, asyncHandler, now),
-                new PrepareProductPrice(repository, priceService, asyncHandler, now),
-                new SaveCreatedProduct(repository, asyncHandler, now),
-                new AsyncProductCreation(asyncHandler)
-        );
-        return Response.builder()
-                .response(chain.handleRequest(request.getRequest()))
-                .build();
+        try {
+            if (request instanceof ProductHandler.Request createRequest) {
+                final var now = Instant.now();
+                final var securityContext = createRequest.getSecurityContext();
+
+                final var chain = SecuredChainCommandExecution.build(
+                        securityContext,
+                        new PrepareProductDetails(repository, priceService, asyncHandler, now),
+                        new PrepareProductPrice(repository, priceService, asyncHandler, now),
+                        new SaveCreatedProduct(repository, asyncHandler, now),
+                        new AsyncProductCreation(repository, asyncHandler)
+                );
+
+                return Response.builder()
+                        .response(chain.handleRequest(createRequest.getRequest()))
+                        .build();
+            }
+            throw new ProcessorHandler.ProcessorHandlerException(ProductExceptionMessage.PRODUCT_CANNOT_BE_CREATED.getMessage());
+        } catch (final ApiException exception) {
+            throw exception;
+        } catch (final Exception exception) {
+            log.error("Unknown order creation error occurred.", exception);
+            throw new ApiConflictException(ProductExceptionMessage.PRODUCT_CANNOT_BE_CREATED, exception);
+        }
     }
 
     @Transactional

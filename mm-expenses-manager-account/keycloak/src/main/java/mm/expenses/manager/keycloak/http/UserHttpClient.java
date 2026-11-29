@@ -62,49 +62,54 @@ public class UserHttpClient extends InternalHttpClient implements UserRequestSen
      */
     @Override
     public UserResponse getUser(final UUID id) {
-        var maxAttemptsToFetchUser = 3; // max possible tries, 3 is the optimal option
-        var delayBetweenCallsInMs = 300; // starts with 300ms delay before next try
+        try {
+            var maxAttemptsToFetchUser = 3; // max possible tries, 3 is the optimal option
+            var delayBetweenCallsInMs = 300; // starts with 300ms delay before next try
 
-        for (var attempt = 1; attempt <= maxAttemptsToFetchUser; attempt++) {
-            try {
-                final var request = buildRequest(String.format("%s/%s", this.usersUrl, id.toString()))
-                        .header("Content-Type", JSON_CONTENT_TYPE)
-                        .GET()
-                        .build();
-                final var response = send(request);
+            for (var attempt = 1; attempt <= maxAttemptsToFetchUser; attempt++) {
+                try {
+                    final var request = buildRequest(String.format("%s/%s", this.usersUrl, id.toString()))
+                            .header("Content-Type", JSON_CONTENT_TYPE)
+                            .GET()
+                            .build();
+                    final var response = send(request);
 
-                if (response.statusCode() == 200) {
-                    return mapper.readValue(response.body(), UserResponse.class);
-                } else {
-                    // in case of any error we need to retry fetching user but log this try to do not miss it in any case
-                    // this is helpful e.g. in case when user registered in the system right now, so we need to wait some time more
-                    // before processing to do not return error on the Swagger UI
+                    if (response.statusCode() == 200) {
+                        return mapper.readValue(response.body(), UserResponse.class);
+                    } else {
+                        // in case of any error we need to retry fetching user but log this try to do not miss it in any case
+                        // this is helpful e.g. in case when user registered in the system right now, so we need to wait some time more
+                        // before processing to do not return error on the Swagger UI
 
-                    log.warn("[KEYCLOAK-SPI] Cannot fetch user of ID: {}. [attempt ({}/{})]", id, attempt, maxAttemptsToFetchUser);
+                        log.warn("[KEYCLOAK-SPI] Cannot fetch user of ID: {}. [attempt ({}/{})]", id, attempt, maxAttemptsToFetchUser);
+                    }
+                } catch (final Exception exception) {
+                    log.warn("[KEYCLOAK-SPI] Cannot fetch user of ID: {}. [attempt ({}/{})]. Error message: {}", id, attempt, maxAttemptsToFetchUser, exception.getMessage(), exception);
                 }
-            } catch (final Exception exception) {
-                log.warn("[KEYCLOAK-SPI] Cannot fetch user of ID: {}. [attempt ({}/{})]. Error message: {}", id, attempt, maxAttemptsToFetchUser, exception.getMessage(), exception);
-            }
 
-            // in case that was the last attempt just break the loop
-            if (attempt == maxAttemptsToFetchUser) {
-                break;
-            }
+                // in case that was the last attempt just break the loop
+                if (attempt == maxAttemptsToFetchUser) {
+                    break;
+                }
 
-            // wait expected time before next try
-            try {
-                Thread.sleep(delayBetweenCallsInMs);
-            } catch (final InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                log.warn("[KEYCLOAK-SPI] Thread interrupted during fetching user ID={} attempts ({}/{}) with error message: {}", id, attempt, maxAttemptsToFetchUser, exception.getMessage(), exception);
-                throw new RuntimeException("[KEYCLOAK-SPI] Thread interrupted during fetching user attempts", exception);
-            }
+                // wait expected time before next try
+                try {
+                    Thread.sleep(delayBetweenCallsInMs);
+                } catch (final InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    log.warn("[KEYCLOAK-SPI] Thread interrupted during fetching user ID={} attempts ({}/{}) with error message: {}", id, attempt, maxAttemptsToFetchUser, exception.getMessage(), exception);
+                    throw new RuntimeException("[KEYCLOAK-SPI] Thread interrupted during fetching user attempts", exception);
+                }
 
-            // increase next delay in ms before next attempt (e.g. from 300ms to 600ms)
-            delayBetweenCallsInMs *= 2;
+                // increase next delay in ms before next attempt (e.g. from 300ms to 600ms)
+                delayBetweenCallsInMs *= 2;
+            }
+            log.error("[KEYCLOAK-SPI] Cannot fetch user: {}", id);
+            throw new KeycloakSpiException(KeycloakSpiExceptionMessage.USER_CANNOT_BE_DOWNLOADED_INTERNALLY);
+        } catch (final Exception exception) {
+            log.error("[KEYCLOAK-SPI] Cannot fetch user: {}", id);
+            throw new KeycloakSpiException(KeycloakSpiExceptionMessage.USER_CANNOT_BE_DOWNLOADED_INTERNALLY, exception);
         }
-        log.error("[KEYCLOAK-SPI] Cannot fetch user: {}", id);
-        throw new KeycloakSpiException(KeycloakSpiExceptionMessage.USER_CANNOT_BE_DOWNLOADED_INTERNALLY);
     }
 
     /**

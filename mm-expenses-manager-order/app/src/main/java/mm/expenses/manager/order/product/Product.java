@@ -39,6 +39,9 @@ public class Product implements Serializable {
     @Column(name = "prices", columnDefinition = SpecificationScanner.JSONB_TYPE)
     private ProductPrices prices;
 
+    @Column(name = "created_by")
+    private UUID createdBy;
+
     @Column(name = "created_at")
     private Instant createdAt;
 

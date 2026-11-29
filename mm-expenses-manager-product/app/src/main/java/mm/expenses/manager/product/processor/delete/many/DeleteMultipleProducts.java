@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.delete.many;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -20,12 +19,17 @@ import java.util.UUID;
  * Delete products one-by-one.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class DeleteMultipleProducts extends DeleteMultipleProductsChain<Set<UUID>> {
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant deletionTime;
+
+    DeleteMultipleProducts(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant deletionTime) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.deletionTime = deletionTime;
+    }
 
     @Override
     public List<Product> handleRequest(final Set<UUID> ids) {

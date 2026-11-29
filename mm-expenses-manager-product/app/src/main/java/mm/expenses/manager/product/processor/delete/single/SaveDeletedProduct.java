@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.delete.single;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -18,11 +17,15 @@ import java.util.UUID;
  * Saves deleted product.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class SaveDeletedProduct extends DeleteProductByIdChain {
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
+
+    SaveDeletedProduct(final ProductRepository repository, final ProductAsyncHandler asyncHandler) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+    }
 
     @Override
     public Product handleRequest(final UUID productId) {
@@ -41,7 +44,7 @@ final class SaveDeletedProduct extends DeleteProductByIdChain {
                     );
 
             if (!hasNext()) {
-                setNextHandler(new AsyncProductDelete(asyncHandler));
+                setNextHandler(new AsyncProductDelete(repository, asyncHandler));
             }
             return next.handleRequest(productId);
         } catch (final IllegalArgumentException exception) {

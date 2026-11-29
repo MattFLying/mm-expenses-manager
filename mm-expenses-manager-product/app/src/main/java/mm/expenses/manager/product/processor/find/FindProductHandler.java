@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
 import mm.expenses.manager.common.utils.processor.ProcessorHandler;
+import mm.expenses.manager.common.web.chain.SecuredChainCommandExecution;
 import mm.expenses.manager.product.currency.PriceConverter;
 import mm.expenses.manager.product.exception.ProductExceptionMessage;
 import mm.expenses.manager.product.core.Product;
@@ -34,13 +35,25 @@ class FindProductHandler extends ProductHandler {
 
     @Override
     public ProcessorHandler.Response handle(final ProcessorHandler.Request request) {
-        if (request instanceof ProductHandler.Request findRequest) {
-            final var chain = new FindProductById(repository, findRequest.isDeleted());
-            return Response.builder()
-                    .response(chain.handleRequest(findRequest.getId()))
-                    .build();
+        try {
+            if (request instanceof ProductHandler.Request findRequest) {
+                final var securityContext = findRequest.getSecurityContext();
+                final var chain = SecuredChainCommandExecution.build(
+                        securityContext,
+                        new FindProductById(repository, findRequest.isDeleted())
+                );
+
+                return Response.builder()
+                        .response(chain.handleRequest(findRequest.getId()))
+                        .build();
+            }
+            throw new ProcessorHandler.ProcessorHandlerException(ProductExceptionMessage.PRODUCT_CANNOT_BE_FOUND.getMessage());
+        } catch (final ApiException exception) {
+            throw exception;
+        } catch (final Exception exception) {
+            log.error("Unknown find single order error occurred.", exception);
+            throw new ApiConflictException(ProductExceptionMessage.PRODUCT_CANNOT_BE_FOUND.withParameters(request.getId()), exception);
         }
-        throw new ProcessorHandler.ProcessorHandlerException(ProductExceptionMessage.PRODUCT_CANNOT_BE_FOUND.getMessage());
     }
 
     @Override

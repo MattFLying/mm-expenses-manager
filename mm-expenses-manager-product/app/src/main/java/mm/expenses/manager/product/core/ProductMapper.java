@@ -27,22 +27,26 @@ public interface ProductMapper extends AbstractMapper {
 
     @Mapping(target = "id", source = "product.id")
     @Mapping(target = "name", source = "product.name")
+    @Mapping(target = "createdBy", source = "product.createdBy")
     @Mapping(target = "details", source = "product.details")
     @Mapping(target = "price", expression = "java(mm.expenses.manager.product.price.ProductPriceMapper.INSTANCE.map(map(product.getPrices(), expectedCurrency)))")
     ProductResponse mapProductResponse(final Product product, final CurrencyCode expectedCurrency);
 
     @Mapping(target = "id", source = "product.id")
     @Mapping(target = "price", source = "price")
+    @Mapping(target = "createdBy", source = "product.createdBy")
     @Mapping(target = "createdAt", source = "product.createdAt")
     @Mapping(target = "lastModifiedAt", source = "product.lastModifiedAt")
     ProductResponse mapProductResponse(final Product product, final ProductPrice price);
 
     @Mapping(target = "price", expression = "java(mm.expenses.manager.product.price.ProductPriceMapper.INSTANCE.mapOriginalToMessage(product.getPrices()))")
     @Mapping(target = "isDeleted", source = "product.deleted")
+    @Mapping(target = "createdBy", source = "product.createdBy")
     @Mapping(target = "operation", source = "operation")
     ProductManagementMessage map(final Product product, final AsyncKafkaOperation operation);
 
     @Mapping(target = "id", source = "product.id")
+    @Mapping(target = "createdBy", source = "product.createdBy")
     @Mapping(target = "createdAt", source = "price.createdAt")
     @Mapping(target = "lastModifiedAt", source = "price.lastModifiedAt")
     @Mapping(target = "price", expression = "java(mm.expenses.manager.product.price.ProductPriceMapper.INSTANCE.mapToPriceMessage(price))")
@@ -52,6 +56,7 @@ public interface ProductMapper extends AbstractMapper {
 
     @Mapping(target = "id", source = "product.productId")
     @Mapping(target = "name", source = "product.name")
+    @Mapping(target = "createdBy", source = "product.createdBy")
     @Mapping(target = "details", source = "product.details")
     @Mapping(target = "price", expression = "java(mm.expenses.manager.product.price.ProductPriceMapper.INSTANCE.mapToPrice(product))")
     ProductResponse map(final ProductFilterView product);
@@ -85,6 +90,7 @@ public interface ProductMapper extends AbstractMapper {
         return ProductManagementMessage.builder()
                 .id(product.getId())
                 .price(mm.expenses.manager.product.price.ProductPriceMapper.INSTANCE.mapToPriceMessage(price))
+                .createdBy(product.getCreatedBy())
                 .createdAt(product.getCreatedAt())
                 .lastModifiedAt(product.getLastModifiedAt())
                 .operation(operation)

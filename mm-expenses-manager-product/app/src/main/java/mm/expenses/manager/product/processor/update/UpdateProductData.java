@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.update;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiBadRequestException;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
@@ -29,14 +28,19 @@ import java.util.Objects;
  * Modifies basic information in product if any detected.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class UpdateProductData extends UpdateProductChain {
 
     final static String IS_UPDATED_KEY = "isUpdated";
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant modificationTime;
+
+    UpdateProductData(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant modificationTime) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.modificationTime = modificationTime;
+    }
 
     @Override
     public Product handleRequest(final UpdateProductRequest request) {

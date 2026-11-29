@@ -1,6 +1,5 @@
 package mm.expenses.manager.product.processor.update;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mm.expenses.manager.common.exceptions.api.ApiConflictException;
 import mm.expenses.manager.common.exceptions.api.ApiException;
@@ -21,15 +20,21 @@ import java.util.UUID;
  * Validates if any change is requested to be updated in given product.
  */
 @Slf4j
-@RequiredArgsConstructor
 final class ValidateRequestedProductUpdates extends UpdateProductChain {
 
     final static String PRODUCT_ID_KEY = "productId";
 
-    private final ProductRepository repository;
     private final ProductAsyncHandler asyncHandler;
     private final Instant modificationTime;
     private final UUID productId;
+
+    ValidateRequestedProductUpdates(final ProductRepository repository, final ProductAsyncHandler asyncHandler, final Instant modificationTime, final UUID productId) {
+        super(repository);
+
+        this.asyncHandler = asyncHandler;
+        this.modificationTime = modificationTime;
+        this.productId = productId;
+    }
 
     @Override
     public Product handleRequest(final UpdateProductRequest request) {
