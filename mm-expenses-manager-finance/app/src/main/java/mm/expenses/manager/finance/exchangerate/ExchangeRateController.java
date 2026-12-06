@@ -25,8 +25,10 @@ import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("exchange-rates")
+@RequestMapping(value = ExchangeRateController.PUBLIC_API_URL)
 class ExchangeRateController implements ExchangeRatesApi {
+
+    static final String PUBLIC_API_URL = "/api/v1";
 
     private final ExchangeRateService service;
     private final LatestRatesCacheService latest;
@@ -35,7 +37,7 @@ class ExchangeRateController implements ExchangeRatesApi {
     private final PaginationHelper pagination;
 
     @Override
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/exchange-rates", produces = MediaType.APPLICATION_JSON_VALUE)
     public ExchangeRatesAccumulatePage findAllExchangeRates(@RequestParam(value = "pageNumber", required = false) Integer pageNumber,
                                                             @RequestParam(value = "pageSize", required = false) Integer pageSize,
                                                             @RequestParam(value = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
@@ -52,7 +54,7 @@ class ExchangeRateController implements ExchangeRatesApi {
     }
 
     @Override
-    @GetMapping(value = "/{currency}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/exchange-rates/{currency}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ExchangeRatesAccumulatePage findAllForCurrency(@PathVariable("currency") String currency,
                                                           @RequestParam(value = "pageNumber", required = false) Integer pageNumber,
                                                           @RequestParam(value = "pageSize", required = false) Integer pageSize,
@@ -67,7 +69,7 @@ class ExchangeRateController implements ExchangeRatesApi {
     }
 
     @Override
-    @GetMapping(value = "/{currency}/latest", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/exchange-rates/{currency}/latest", produces = MediaType.APPLICATION_JSON_VALUE)
     public ExchangeRatesDto findLatestForCurrency(@PathVariable("currency") String currency) {
         final var currencyCode = CurrencyCode.getCurrencyFromString(currency, false);
         return latest.getLatest(currencyCode)
@@ -76,7 +78,7 @@ class ExchangeRateController implements ExchangeRatesApi {
     }
 
     @Override
-    @GetMapping(value = "/{currency}/{date}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/exchange-rates/{currency}/{date}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ExchangeRatesDto findForCurrencyAndDate(@PathVariable("currency") String currency,
                                                    @PathVariable("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         final var currencyCode = CurrencyCode.getCurrencyFromString(currency, false);
@@ -86,7 +88,7 @@ class ExchangeRateController implements ExchangeRatesApi {
     }
 
     @Override
-    @GetMapping(value = "/latest", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/exchange-rates/latest", produces = MediaType.APPLICATION_JSON_VALUE)
     public ExchangeRatesPage findLatest() {
         return mapper.map(cacheMapper.groupAndSortResultCache(latest.getLatest().stream()));
     }

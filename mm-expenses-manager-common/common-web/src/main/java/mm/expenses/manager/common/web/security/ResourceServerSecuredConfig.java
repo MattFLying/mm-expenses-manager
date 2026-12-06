@@ -82,7 +82,16 @@ class ResourceServerSecuredConfig {
     @Bean
     @Order(2)
     public SecurityFilterChain securityFilterChainForPublicApiCalls(final HttpSecurity http, final AccessDeniedHandler accessDeniedHandler) throws Exception {
-        return http.securityMatcher(
+        return http
+                // this is mandatory to disable csrf here to be able to interact between services because public call to some service
+                // e.g. via Swagger can call some internal API uses JWT token and does not use HTTP session what means that,
+                // csrf security does not protect stateless token requests, and this is standard to disable it in such case.
+                // In future when UI will be available, this security filter chain must be separated between
+                // public API (public API is stateless so csrf still need to be disabled) and API used by UI application
+                // whereas HTTP state will be accessible and the csrf protection will be enabled.
+                .csrf(AbstractHttpConfigurer::disable)
+
+                .securityMatcher(
                         new OrRequestMatcher(
                                 // this is for public access to API swagger but each call is validated separately based on owned permissions
                                 pathPattern(SecurityRequestConfig.API_PUBLIC_PATH),

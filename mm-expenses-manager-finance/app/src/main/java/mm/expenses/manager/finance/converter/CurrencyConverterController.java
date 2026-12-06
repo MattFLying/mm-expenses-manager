@@ -2,7 +2,6 @@ package mm.expenses.manager.finance.converter;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.val;
 import mm.expenses.manager.common.utils.i18n.CurrencyCode;
 import mm.expenses.manager.common.exceptions.api.ApiBadRequestException;
 import mm.expenses.manager.common.utils.wrapper.BigDecimalWrapper;
@@ -10,7 +9,6 @@ import mm.expenses.manager.finance.api.calculations.CalculationsApi;
 import mm.expenses.manager.finance.api.calculations.model.CurrencyConversionRequest;
 import mm.expenses.manager.finance.api.calculations.model.CurrencyConversionResponse;
 import mm.expenses.manager.finance.exception.FinanceExceptionMessage;
-import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,20 +16,21 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("calculations")
+@RequestMapping(value = CurrencyConverterController.PUBLIC_API_URL)
 class CurrencyConverterController implements CalculationsApi {
+
+    static final String PUBLIC_API_URL = "/api/v1";
 
     private final CurrencyConverterService currencyConverterService;
     private final CurrencyConverterMapper mapper;
 
     @Override
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/calculations", produces = MediaType.APPLICATION_JSON_VALUE)
     public CurrencyConversionResponse convertRate(@RequestParam(value = "from") String from,
                                                   @RequestParam(value = "to") String to,
                                                   @RequestParam(value = "value") BigDecimal value,
@@ -50,34 +49,9 @@ class CurrencyConverterController implements CalculationsApi {
 
     @Override
     @ResponseStatus(HttpStatus.OK)
-    @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/calculations", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public List<CurrencyConversionResponse> convertMultipleRates(@Valid @RequestBody List<@Valid CurrencyConversionRequest> requests) {
-        if (CollectionUtils.isEmpty(requests)) {
-            throw new ApiBadRequestException(FinanceExceptionMessage.CURRENCY_MULTIPLE_CONVERSION_NULL_REQUEST);
-        }
-
-        val errors = new ArrayList<CurrencyConversionRequest>();
-        requests.forEach(dto -> {
-            var isFromNull = false;
-            if (Objects.isNull(dto.getFrom())) {
-                errors.add(dto);
-                isFromNull = true;
-            }
-            if (Objects.isNull(dto.getTo())) {
-                errors.add(dto);
-            }
-
-            if (!isFromNull) {
-                if (Objects.isNull(dto.getFrom().getValue()) || dto.getFrom().getValue() == 0 || Objects.isNull(dto.getFrom().getCode())) {
-                    errors.add(dto);
-                }
-            }
-        });
-
-        if (!errors.isEmpty()) {
-            throw new ApiBadRequestException(FinanceExceptionMessage.CURRENCY_MULTIPLE_CONVERSION_BAD_REQUEST.withParameters(errors));
-        }
-        return mapper.map(currencyConverterService.convertMultiple(requests));
+        return mapper.map(currencyConverterService.convert(requests));
     }
 
 }

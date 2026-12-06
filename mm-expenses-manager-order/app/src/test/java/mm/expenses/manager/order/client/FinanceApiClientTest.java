@@ -82,7 +82,7 @@ class FinanceApiClientTest extends OrderApplicationSpringTest {
         });
 
         stubFor(
-                post("/calculations")
+                post("/api/internal/system/calculations")
                         .withRequestBody(WireMock.equalToJson(requestBody.toString(), true, true))
                         .willReturn(
                                 aResponse()
@@ -150,7 +150,7 @@ class FinanceApiClientTest extends OrderApplicationSpringTest {
         });
 
         stubFor(
-                post("/calculations")
+                post("/api/internal/system/calculations")
                         .withRequestBody(WireMock.equalToJson(requestBody.toString(), true, true))
                         .willReturn(
                                 aResponse()

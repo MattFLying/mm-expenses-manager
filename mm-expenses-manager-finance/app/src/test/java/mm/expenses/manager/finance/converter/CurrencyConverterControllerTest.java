@@ -53,7 +53,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class CurrencyConverterControllerTest extends FinanceApplicationTest {
 
-    private static final String BASE_URL = "/calculations";
+    private static final String BASE_URL = "/api/v1/calculations";
 
     @MockitoBean
     private ExchangeRateService exchangeRateService;

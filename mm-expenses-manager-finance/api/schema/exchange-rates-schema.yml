@@ -4,7 +4,7 @@ info:
   version: latest
 
 servers:
-  - url: http://localhost:8185
+  - url: http://localhost:8185/api/v1
 
 tags:
   - name: Exchange Rates
@@ -67,6 +67,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiErrorMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
 
   /exchange-rates/latest:
     get:
@@ -85,6 +97,18 @@ paths:
                 $ref: "#/components/schemas/ExchangeRatesPage"
         "400":
           description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
           content:
             application/json:
               schema:
@@ -145,6 +169,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiErrorMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
 
   /exchange-rates/{currency}/latest:
     get:
@@ -171,6 +207,18 @@ paths:
                 $ref: "#/components/schemas/ExchangeRatesDto"
         "400":
           description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
           content:
             application/json:
               schema:
@@ -214,6 +262,18 @@ paths:
                 $ref: "#/components/schemas/ExchangeRatesDto"
         "400":
           description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorMessage"
+        "403":
+          description: Forbidden
           content:
             application/json:
               schema:

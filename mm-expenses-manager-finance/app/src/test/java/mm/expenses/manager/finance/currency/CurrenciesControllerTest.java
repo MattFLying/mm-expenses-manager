@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class CurrenciesControllerTest extends FinanceApplicationTest {
 
-    private static final String BASE_URL = "/currencies";
+    private static final String BASE_URL = "/api/v1/currencies";
     private static final String INFO_URL = BASE_URL + "/info";
     private static final String CURRENT_URL = BASE_URL + "/current";
 

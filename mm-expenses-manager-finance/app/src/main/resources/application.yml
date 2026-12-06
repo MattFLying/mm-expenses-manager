@@ -4,6 +4,7 @@ app:
     version: @project.version@
     description: @project.description@
     active-profile: @active-profile@
+    security-enabled: true
     port: 8185
     scheduled-thread-pool-size: 100
     contact:
@@ -11,16 +12,23 @@ app:
       email: @developer-email@
       role: @developer-role@
     api:
-      url: /api
+      url: /api/v1
       ui-url: ${app.configuration.api.url}/ui
       disable-default-url: true
     database:
       mongodb:
-        user: em_root
+        user: admin
         password: gP_h3cS!Lqu-4
         name: em_finance
         host: localhost
         port: 27017
+    keycloak:
+      hostname: localhost
+      port: 8182
+      url: http://${app.configuration.keycloak.hostname}:${app.configuration.keycloak.port}
+      realm: em-app-realm
+      oauth:
+        client-id: em-api-client
     cache:
       type: simple # 'simple' or 'redis'
       clear-cron: "0 0 * ? * *" # every 1h
@@ -59,6 +67,11 @@ server:
   port: ${app.configuration.port}
 
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${app.configuration.keycloak.url}/realms/${app.configuration.keycloak.realm}
   application:
     name: ${app.configuration.name}
   profiles:
@@ -98,5 +111,7 @@ springdoc:
     disable-swagger-default-url: ${app.configuration.api.disable-default-url}
     tags-sorter: alpha
     operations-sorter: alpha
+    oauth:
+      client-id: ${app.configuration.keycloak.oauth.client-id}
   api-docs:
     path: ${app.configuration.api.url}
