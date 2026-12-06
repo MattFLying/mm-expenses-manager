@@ -13,27 +13,28 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("currencies")
+@RequestMapping(value = CurrenciesController.PUBLIC_API_URL)
 class CurrenciesController implements CurrenciesApi {
 
-    private final CurrenciesService currenciesService;
+    static final String PUBLIC_API_URL = "/api/v1";
 
+    private final CurrenciesService currenciesService;
     private final CurrencyMapper mapper;
 
     @Override
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/currencies", produces = MediaType.APPLICATION_JSON_VALUE)
     public CurrencyDto findAllAvailableCurrencyCodes() {
         return mapper.mapToCurrencyDto(currenciesService.getAllAvailableCurrencyCodes().stream().toList());
     }
 
     @Override
-    @GetMapping(value = "/current", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/currencies/current", produces = MediaType.APPLICATION_JSON_VALUE)
     public CurrencyDto findCurrentCurrencyCode() {
         return mapper.mapToCurrencyDto(List.of(currenciesService.getCurrentCurrency().getCode()));
     }
 
     @Override
-    @GetMapping(value = "/info", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/currencies/info", produces = MediaType.APPLICATION_JSON_VALUE)
     public CurrencyInfoDto findAllAvailableCurrenciesInformation() {
         return mapper.mapToCurrencyInfo(mapper.mapToCurrencyCodeDto(currenciesService.getAllAvailableCurrencies()));
     }

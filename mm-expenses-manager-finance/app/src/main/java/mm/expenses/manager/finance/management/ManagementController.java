@@ -14,6 +14,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,8 +26,10 @@ import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("management")
+@RequestMapping(value = ManagementController.PUBLIC_API_URL)
 class ManagementController implements ManagementApi {
+
+    static final String PUBLIC_API_URL = "/api/v1";
 
     private final ExchangeRateService exchangeRateService;
     private final ExchangeRateTrailService exchangeRateTrailService;
@@ -34,14 +37,16 @@ class ManagementController implements ManagementApi {
     private final PaginationHelper pagination;
 
     @Override
-    @PostMapping(value = "/exchange-rates/history-update")
+    @PreAuthorize("hasAnyAuthority('updateHistoricExchangeRates', 'updateHistoricalExchangeRates')")
+    @PostMapping(value = "/management/exchange-rates/history-update")
     public void fetchAndSaveHistoricCurrencies() {
         exchangeRateService.historyUpdate();
         ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @Override
-    @GetMapping(value = "/exchange-rates/trails", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyAuthority('getExchangeRateOperationsHistory', 'getExchangeRateHistoricalOperations')")
+    @GetMapping(value = "/management/exchange-rates/trails", produces = MediaType.APPLICATION_JSON_VALUE)
     public ExchangeRatesTrailsPage findAllTrails(@RequestParam(value = "pageNumber", required = false) Integer pageNumber,
                                                  @RequestParam(value = "pageSize", required = false) Integer pageSize,
                                                  @RequestParam(value = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,

@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ManagementControllerTest extends FinanceApplicationTest {
 
-    private static final String BASE_URL = "/management";
+    private static final String BASE_URL = "/api/v1/management";
 
     @MockitoBean
     private ExchangeRateService exchangeRateService;

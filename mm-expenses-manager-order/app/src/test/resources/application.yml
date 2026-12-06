@@ -43,7 +43,7 @@ app:
     finance:
       name: finance-client
       port: 8888
-      url: http://localhost:${app.feign-client.finance.port}
+      url: http://localhost:${app.feign-client.finance.port}/api/internal/system
 
 server:
   port: ${app.configuration.port}

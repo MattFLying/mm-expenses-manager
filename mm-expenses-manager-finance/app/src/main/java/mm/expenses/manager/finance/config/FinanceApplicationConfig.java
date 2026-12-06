@@ -9,6 +9,7 @@ import mm.expenses.manager.common.utils.config.ObjectMapperConfig;
 import mm.expenses.manager.common.web.config.ErrorHandlingConfig;
 import mm.expenses.manager.common.web.config.OpenApiConfig;
 import mm.expenses.manager.common.web.config.WebMvcConfig;
+import mm.expenses.manager.common.web.security.SecurityImportSelector;
 import mm.expenses.manager.finance.cache.exchangerate.ExchangeRateCache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
@@ -24,13 +25,12 @@ import java.util.Objects;
 @Configuration
 @RequiredArgsConstructor
 @Import({
-        ErrorHandlingConfig.class, PaginationConfig.class, WebMvcConfig.class, OpenApiConfig.class
+        ErrorHandlingConfig.class, PaginationConfig.class, WebMvcConfig.class, OpenApiConfig.class,
+        ApplicationConfig.class, SecurityImportSelector.class
 })
 class FinanceApplicationConfig {
 
     private static final int INITIAL_POOL_SIZE = 100;
-
-    private final ApplicationConfig config;
 
     @Bean
     ObjectMapper objectMapper() {
@@ -38,7 +38,7 @@ class FinanceApplicationConfig {
     }
 
     @Bean
-    TaskScheduler taskScheduler() {
+    TaskScheduler taskScheduler(final ApplicationConfig config) {
         final var taskScheduler = new ThreadPoolTaskScheduler();
 
         var poolSize = config.getScheduledThreadPoolSize();

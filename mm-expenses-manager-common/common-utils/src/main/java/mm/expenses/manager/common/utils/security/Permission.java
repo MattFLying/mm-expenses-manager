@@ -44,7 +44,15 @@ public enum Permission {
     getProductsInfo(PermissionGroup.PRODUCT),
     createProduct(PermissionGroup.PRODUCT),
     updateProduct(PermissionGroup.PRODUCT),
-    deleteProduct(PermissionGroup.PRODUCT);
+    deleteProduct(PermissionGroup.PRODUCT),
+
+    // finance
+    updateHistoricExchangeRates(PermissionGroup.FINANCE),
+    getExchangeRateOperationsHistory(PermissionGroup.FINANCE),
+
+    // management
+    updateHistoricalExchangeRates(PermissionGroup.ADMIN),
+    getExchangeRateHistoricalOperations(PermissionGroup.ADMIN);
 
     private final PermissionGroup group;
     private final boolean isInitial;

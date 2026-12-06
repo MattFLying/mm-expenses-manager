@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ExchangeRateControllerTest extends FinanceApplicationTest {
 
-    private static final String BASE_URL = "/exchange-rates";
+    private static final String BASE_URL = "/api/v1/exchange-rates";
 
     @MockitoBean
     private ExchangeRateRepository repository;

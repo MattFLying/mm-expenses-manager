@@ -1,6 +1,7 @@
 package mm.expenses.manager.finance.converter;
 
 import lombok.val;
+import mm.expenses.manager.common.exceptions.api.ApiBadRequestException;
 import mm.expenses.manager.common.utils.i18n.CurrencyCode;
 import mm.expenses.manager.common.utils.wrapper.BigDecimalWrapper;
 import mm.expenses.manager.finance.api.calculations.model.CurrencyConversionRequest;
@@ -8,6 +9,8 @@ import mm.expenses.manager.finance.converter.CurrencyConversion.CurrencyRate;
 import mm.expenses.manager.finance.converter.strategy.ConversionStrategy;
 import mm.expenses.manager.finance.converter.strategy.ConversionStrategyType;
 import mm.expenses.manager.finance.currency.CurrenciesService;
+import mm.expenses.manager.finance.exception.FinanceExceptionMessage;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -61,6 +64,35 @@ class CurrencyConverterService {
                 .values()
                 .stream()
                 .toList();
+    }
+
+    List<CurrencyConversion> convert(final List<CurrencyConversionRequest> requests) {
+        if (CollectionUtils.isEmpty(requests)) {
+            throw new ApiBadRequestException(FinanceExceptionMessage.CURRENCY_MULTIPLE_CONVERSION_NULL_REQUEST);
+        }
+
+        val errors = new ArrayList<CurrencyConversionRequest>();
+        requests.forEach(dto -> {
+            var isFromNull = false;
+            if (Objects.isNull(dto.getFrom())) {
+                errors.add(dto);
+                isFromNull = true;
+            }
+            if (Objects.isNull(dto.getTo())) {
+                errors.add(dto);
+            }
+
+            if (!isFromNull) {
+                if (Objects.isNull(dto.getFrom().getValue()) || dto.getFrom().getValue() == 0 || Objects.isNull(dto.getFrom().getCode())) {
+                    errors.add(dto);
+                }
+            }
+        });
+
+        if (!errors.isEmpty()) {
+            throw new ApiBadRequestException(FinanceExceptionMessage.CURRENCY_MULTIPLE_CONVERSION_BAD_REQUEST.withParameters(errors));
+        }
+        return convertMultiple(requests);
     }
 
     private ConversionStrategy findConversionStrategy(final CurrencyCode from, final CurrencyCode to) {
