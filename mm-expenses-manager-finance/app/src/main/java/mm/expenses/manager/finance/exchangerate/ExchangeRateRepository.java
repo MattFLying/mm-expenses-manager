@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 @Repository
-interface ExchangeRateRepository extends MongoRepository<ExchangeRate, String> {
+public interface ExchangeRateRepository extends MongoRepository<ExchangeRate, String> {
 
     Optional<ExchangeRate> findByCurrencyAndDate(final CurrencyCode currency, final Instant date);
 

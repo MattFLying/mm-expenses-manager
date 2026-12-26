@@ -1,6 +1,7 @@
 package mm.expenses.manager.common.web.security;
 
 import mm.expenses.manager.common.web.config.SecurityRequestConfig;
+import mm.expenses.manager.common.web.security.token.permissions.TokenSecretConfig;
 import mm.expenses.manager.common.web.security.token.CustomJwtAuthenticationConverter;
 import mm.expenses.manager.common.web.security.token.TokenAuthenticationFilter;
 import mm.expenses.manager.common.web.security.unsecured.UnsecuredAuthenticationFilter;
@@ -39,6 +40,7 @@ public class SecurityImportSelector implements ImportSelector, EnvironmentAware 
      */
     private String[] secured() {
         return new String[]{
+                TokenSecretConfig.class.getName(),
                 CurrentUserProvider.class.getName(),
                 ResourceServerSecuredConfig.class.getName(),
                 TokenAuthenticationFilter.class.getName(),

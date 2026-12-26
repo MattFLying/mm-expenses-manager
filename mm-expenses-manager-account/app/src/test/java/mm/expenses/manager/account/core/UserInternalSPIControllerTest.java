@@ -40,7 +40,7 @@ class UserInternalSPIControllerTest extends AccountApplicationTest {
             final var expectedPermission = Permission.getUserInfo;
             final var expectedGroup = expectedPermission.getGroup();
             expectedUser.setPermissions(new UserPermissions(Map.of(
-                    expectedPermission.getGroup().toString(), Set.of(expectedPermission)
+                    expectedPermission.getGroup().toString(), Set.of(expectedPermission.name())
             )));
 
             final var spiUserId = UUID.randomUUID();
@@ -126,8 +126,12 @@ class UserInternalSPIControllerTest extends AccountApplicationTest {
             final var expectedUserToRegister = createRegisterUserBySPIRequest(userFirstName, userLastName, userId, email, userName);
             final var expectedUser = createExpectedUser(expectedUserToRegister);
             final var expectedPermissions = Arrays.stream(Permission.values()).collect(Collectors.toSet())
-                    .stream().filter(Permission::isInitial)
-                    .collect(Collectors.groupingBy(permission -> permission.getGroup().name(), Collectors.toSet()));
+                    .stream()
+                    .filter(Permission::isInitial)
+                    .collect(Collectors.groupingBy(
+                            permission -> permission.getGroup().name(),
+                            Collectors.mapping(Permission::name, Collectors.toSet())
+                    ));
 
             // when
             when(userRepository.findByKeycloakId(ArgumentMatchers.any(UUID.class))).thenReturn(Optional.empty());

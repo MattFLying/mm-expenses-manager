@@ -20,10 +20,7 @@ import org.keycloak.protocol.oidc.mappers.OIDCAttributeMapperHelper;
 import org.keycloak.provider.ProviderConfigProperty;
 import org.keycloak.representations.IDToken;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 import static mm.expenses.manager.keycloak.KeycloakEventsListenerFactory.*;
 
@@ -36,19 +33,24 @@ import static mm.expenses.manager.keycloak.KeycloakEventsListenerFactory.*;
 public class TokenMapper extends AbstractOIDCProtocolMapper implements OIDCAccessTokenMapper, OIDCIDTokenMapper, UserInfoTokenMapper {
 
     static final String PROVIDER_ID = "em_keycloak-token-mapper";
-    private static final String USER_INTERNAL_ID = "userInternalId";
-    private static final String USER_PERMISSIONS = "permissions";
-    private static final String USER_PERMISSIONS_PROPERTY = "user.internal.permissions";
+
+    private static final String USER_INTERNAL_ID = "user_internal_id";
+
+    private static final String USER_PERMISSIONS_PROVIDER_NAME = "user.internal.permissions";
+    private static final String USER_PERMISSIONS_CLAIM_NAME = "access";
+
+    private static final String TOKEN_ENCRYPTION_SECRET_PATH = "/opt/keycloak/secrets/token-secret.key";
 
     private static final List<ProviderConfigProperty> CONFIG_PROPERTIES = new ArrayList<>();
 
     private InternalProperties internalProperties;
     private ObjectMapper mapper;
     private UserHttpClient userClient;
+    private PermissionsToTokenEncryptor encryptor;
 
     static {
         final var permissionsProperty = new ProviderConfigProperty();
-        permissionsProperty.setName(USER_PERMISSIONS_PROPERTY);
+        permissionsProperty.setName(USER_PERMISSIONS_PROVIDER_NAME);
         permissionsProperty.setLabel("Get user permissions");
         permissionsProperty.setHelpText("Gets user permissions internally stored before processing");
         permissionsProperty.setType(ProviderConfigProperty.BOOLEAN_TYPE);
@@ -63,6 +65,11 @@ public class TokenMapper extends AbstractOIDCProtocolMapper implements OIDCAcces
         try {
             // properties for internal usage initialization
             this.internalProperties = new InternalProperties();
+
+            // load token secret and initialize permissions encryptor to be used into token
+            final var tokenSecret = internalProperties.loadFileContentAsText(TOKEN_ENCRYPTION_SECRET_PATH);
+            this.internalProperties.setTokenSecret(String.valueOf(tokenSecret));
+            this.encryptor = new PermissionsToTokenEncryptor(internalProperties.getTokenSecret());
 
             // configure common mapper
             this.mapper = ObjectMapperConfig.objectMapper();
@@ -111,15 +118,18 @@ public class TokenMapper extends AbstractOIDCProtocolMapper implements OIDCAcces
     protected void setClaim(final IDToken token, final ProtocolMapperModel mappingModel, final UserSessionModel userSession,
                             final KeycloakSession keycloakSession, final ClientSessionContext clientSessionContext) {
         try {
-            if (CONFIG_PROPERTIES.stream().anyMatch(configProperty -> USER_PERMISSIONS_PROPERTY.equals(configProperty.getName()) && Boolean.TRUE.equals(configProperty.getDefaultValue()))) {
+            if (CONFIG_PROPERTIES.stream().anyMatch(configProperty -> USER_PERMISSIONS_PROVIDER_NAME.equals(configProperty.getName()) && Boolean.TRUE.equals(configProperty.getDefaultValue()))) {
                 if (this.userClient.isAvailable()) {
                     final var userId = userSession.getUser().getId();
                     final var userResponse = this.userClient.getUser(UUID.fromString(userId));
                     if (Objects.nonNull(userResponse)) {
                         token.getOtherClaims().put(USER_INTERNAL_ID, userResponse.getId().toString());
 
-                        if (Objects.nonNull(userResponse.getPermissions()) && !userResponse.getPermissions().isEmpty()) {
-                            token.getOtherClaims().put(USER_PERMISSIONS, userResponse.getPermissions());
+                        final var permissions = userResponse.getPermissions();
+                        if (Objects.nonNull(permissions) && !permissions.isEmpty()) {
+                            final var encryptedPermissions = encryptor.encrypt(permissions);
+
+                            token.getOtherClaims().put(USER_PERMISSIONS_CLAIM_NAME, encryptedPermissions);
                         }
                     }
                 } else {

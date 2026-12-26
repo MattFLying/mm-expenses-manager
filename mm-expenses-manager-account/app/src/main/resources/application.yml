@@ -4,7 +4,6 @@ app:
     version: @project.version@
     description: @project.description@
     active-profile: @active-profile@
-    security-enabled: true
     port: 8187
     contact:
       name: @developer-name@
@@ -39,6 +38,13 @@ app:
         client-id: admin-cli
         username: admin-mm-em
         secret: nC64n%3!#qP1
+    security:
+      enabled: true
+      allow-parent-search: true
+      root-secret-directory-name: secrets
+      secret-filename: token-secret.key
+      token-secret-path: ./${app.configuration.security.root-secret-directory-name}/${app.configuration.security.secret-filename}
+      claim-name: access
     pagination:
       min-page-number: 0
       default-page-size: 10

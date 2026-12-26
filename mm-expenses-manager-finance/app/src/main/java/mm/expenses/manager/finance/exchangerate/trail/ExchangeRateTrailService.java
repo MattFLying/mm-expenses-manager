@@ -74,7 +74,7 @@ public class ExchangeRateTrailService {
         }
     }
 
-    private FindType findType(final TrailOperation operation, final State state, final LocalDate date) {
+    public FindType findType(final TrailOperation operation, final State state, final LocalDate date) {
         final var joiner = new StringJoiner("_");
         try {
             if (Objects.nonNull(operation)) {
@@ -93,7 +93,7 @@ public class ExchangeRateTrailService {
         }
     }
 
-    private enum FindType {
+    public enum FindType {
         ALL, OPERATION, STATE, DATE, OPERATION_DATE, STATE_DATE, OPERATION_STATE, OPERATION_STATE_DATE
     }
 

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 
 @Repository
-interface ExchangeRateTrailRepository extends MongoRepository<ExchangeRateTrail, String> {
+public interface ExchangeRateTrailRepository extends MongoRepository<ExchangeRateTrail, String> {
 
     Page<ExchangeRateTrail> findByState(final State state, final Pageable pageable);
 

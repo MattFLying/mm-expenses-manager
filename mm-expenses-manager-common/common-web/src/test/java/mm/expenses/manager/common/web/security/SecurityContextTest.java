@@ -34,7 +34,7 @@ public class SecurityContextTest {
         final var permissions = new HashSet<Permission>();
 
         when(jwtToken.getClaimAsString("email")).thenReturn("user@example.com");
-        when(jwtToken.getClaimAsString("preferred_username")).thenReturn("john_doe");
+        when(jwtToken.getClaimAsString("username")).thenReturn("john_doe");
         when(jwtToken.getTokenValue()).thenReturn("token-value-123");
 
         // when
@@ -64,7 +64,7 @@ public class SecurityContextTest {
     public void shouldFallbackToDefaults_whenJwtClaimsAreMissing() {
         // given
         when(jwtToken.getClaimAsString("email")).thenReturn(null);
-        when(jwtToken.getClaimAsString("preferred_username")).thenReturn(null);
+        when(jwtToken.getClaimAsString("username")).thenReturn(null);
         when(jwtToken.getTokenValue()).thenReturn(null);
 
         // when

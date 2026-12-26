@@ -1,29 +1,19 @@
 package mm.expenses.manager.common.web.security.token;
 
 import mm.expenses.manager.common.utils.security.Permission;
-import mm.expenses.manager.common.utils.security.PermissionGroup;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CustomGrantedAuthorityTest {
-
-    @Mock
-    private Permission anotherPermission;
-
-    @Mock
-    private PermissionGroup group;
-
-    @Mock
-    private PermissionGroup anotherGroup;
 
     @Test
     void shouldThrowException_whenPermissionIsNull() {
@@ -36,7 +26,7 @@ class CustomGrantedAuthorityTest {
     @ParameterizedTest
     void shouldInitializeFieldsAndReturnCorrectValues(final Permission permission) {
         // when
-        final var authority = new CustomGrantedAuthority(permission);
+        final var authority = new CustomGrantedAuthority(permission.name());
 
         // then
         assertThat(authority.getPermission()).isEqualTo(permission);
@@ -50,7 +40,7 @@ class CustomGrantedAuthorityTest {
     @ParameterizedTest
     void shouldBeEqualToSelf(final Permission permission) {
         // when
-        final var authority = new CustomGrantedAuthority(permission);
+        final var authority = new CustomGrantedAuthority(permission.name());
 
         // then
         assertThat(authority.equals(authority)).isTrue();
@@ -60,7 +50,7 @@ class CustomGrantedAuthorityTest {
     @ParameterizedTest
     void shouldNotBeEqualNullOrDifferentClass(final Permission permission) {
         // when
-        final var authority = new CustomGrantedAuthority(permission);
+        final var authority = new CustomGrantedAuthority(permission.name());
 
         // then
         assertThat(authority.equals(null)).isFalse();
@@ -71,8 +61,8 @@ class CustomGrantedAuthorityTest {
     @ParameterizedTest
     void shouldBeEqual_whenAllComponentsMatch(final Permission permission) {
         // when
-        final var authority1 = new CustomGrantedAuthority(permission);
-        final var authority2 = new CustomGrantedAuthority(permission);
+        final var authority1 = new CustomGrantedAuthority(permission.name());
+        final var authority2 = new CustomGrantedAuthority(permission.name());
 
         // then
         assertThat(authority1).isEqualTo(authority2);
@@ -83,11 +73,10 @@ class CustomGrantedAuthorityTest {
     @ParameterizedTest
     void shouldNotBeEqual_whenPermissionsDiffer(final Permission permission) {
         // given
-        when(anotherPermission.getGroup()).thenReturn(group);
-        when(anotherPermission.getRole()).thenReturn("ROLE_ADMIN");
+        final var anotherPermission = Arrays.stream(Permission.values()).filter(value->!value.equals(permission)).findFirst().orElse(permission).name();
 
         // when
-        final var authority1 = new CustomGrantedAuthority(permission);
+        final var authority1 = new CustomGrantedAuthority(permission.name());
         final var authority2 = new CustomGrantedAuthority(anotherPermission);
 
         // then
@@ -98,11 +87,10 @@ class CustomGrantedAuthorityTest {
     @ParameterizedTest
     void shouldNotBeEqual_whenGroupsDiffer(final Permission permission) {
         // given
-        when(anotherPermission.getGroup()).thenReturn(anotherGroup);
-        when(anotherPermission.getRole()).thenReturn("ROLE_ADMIN");
+        final var anotherPermission = Arrays.stream(Permission.values()).filter(value->!value.getGroup().equals(permission.getGroup())).findFirst().orElse(permission).name();
 
         // when
-        final var authority1 = new CustomGrantedAuthority(permission);
+        final var authority1 = new CustomGrantedAuthority(permission.name());
         final var authority2 = new CustomGrantedAuthority(anotherPermission);
 
         // then
@@ -113,11 +101,10 @@ class CustomGrantedAuthorityTest {
     @ParameterizedTest
     void shouldNotBeEqual_whenRolesDiffer(final Permission permission) {
         // given
-        when(anotherPermission.getGroup()).thenReturn(group);
-        when(anotherPermission.getRole()).thenReturn("ROLE_USER");
+        final var anotherPermission = Arrays.stream(Permission.values()).filter(value->!value.getRole().equals(permission.getRole())).findFirst().orElse(permission).name();
 
         // when
-        final var authority1 = new CustomGrantedAuthority(permission);
+        final var authority1 = new CustomGrantedAuthority(permission.name());
         final var authority2 = new CustomGrantedAuthority(anotherPermission);
 
         // then

@@ -32,6 +32,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.Captor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -50,6 +51,7 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
+@Profile({"secured"})
 class SecuredProductControllerTest extends SecuredProductApplicationTest {
 
     @MockitoBean
@@ -79,7 +81,8 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedProduct)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(
+                    MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -114,7 +117,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedProduct)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.GENERAL_QUERY_PROPERTY, String.format("name:%s=%s", operation, PRODUCT_NAME)).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.GENERAL_QUERY_PROPERTY, String.format("name:%s=%s", operation, PRODUCT_NAME)).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -148,7 +151,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedProductDeleted)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param("isProductDeleted", Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param("isProductDeleted", Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -186,7 +189,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(financeApiClient.convertMultipleRates(currencyConversionRequestCaptor.capture())).thenReturn(convertedCurrenciesResponse);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -235,7 +238,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedProduct)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -272,7 +275,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedProduct)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME).param(ProductFilter.NAME_OPERATION_PROPERTY, operation.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME).param(ProductFilter.NAME_OPERATION_PROPERTY, operation.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -307,7 +310,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedProduct)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.PRICE_VALUE_PROPERTY, expectedProduct.getPriceValue().toString()).param(ProductFilter.PRICE_VALUE_OPERATION_PROPERTY, operation.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.PRICE_VALUE_PROPERTY, expectedProduct.getPriceValue().toString()).param(ProductFilter.PRICE_VALUE_OPERATION_PROPERTY, operation.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -342,7 +345,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedProduct)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.PRICE_CURRENCY_PROPERTY, expectedProduct.getPriceCurrency().toString()).param(ProductFilter.PRICE_CURRENCY_OPERATION_PROPERTY, currencyOperation.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.PRICE_CURRENCY_PROPERTY, expectedProduct.getPriceCurrency().toString()).param(ProductFilter.PRICE_CURRENCY_OPERATION_PROPERTY, currencyOperation.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -378,7 +381,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
 
             // then
             mockMvc.perform(
-                            MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.PRICE_VALUE_PROPERTY, expectedProduct.getPriceValue().toString()).param(ProductFilter.PRICE_VALUE_OPERATION_PROPERTY, numberOperation.name())
+                            MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.PRICE_VALUE_PROPERTY, expectedProduct.getPriceValue().toString()).param(ProductFilter.PRICE_VALUE_OPERATION_PROPERTY, numberOperation.name())
                                     .param(ProductFilter.PRICE_CURRENCY_PROPERTY, expectedProduct.getPriceCurrency().toString()).param(ProductFilter.PRICE_CURRENCY_OPERATION_PROPERTY, currencyOperation.name())
                                     .contentType(DATA_FORMAT_JSON)
                     )
@@ -417,7 +420,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
 
             // then
             mockMvc.perform(
-                            MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME).param(ProductFilter.NAME_OPERATION_PROPERTY, nameTextOperation.name())
+                            MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME).param(ProductFilter.NAME_OPERATION_PROPERTY, nameTextOperation.name())
                                     .param(ProductFilter.PRICE_VALUE_PROPERTY, expectedProduct.getPriceValue().toString()).param(ProductFilter.PRICE_VALUE_OPERATION_PROPERTY, priceValueNumberOperation.name())
                                     .contentType(DATA_FORMAT_JSON)
                     )
@@ -456,7 +459,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
 
             // then
             mockMvc.perform(
-                            MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME).param(ProductFilter.NAME_OPERATION_PROPERTY, nameTextOperation.name())
+                            MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME).param(ProductFilter.NAME_OPERATION_PROPERTY, nameTextOperation.name())
                                     .param(ProductFilter.PRICE_CURRENCY_PROPERTY, expectedProduct.getPriceCurrency().toString()).param(ProductFilter.PRICE_CURRENCY_OPERATION_PROPERTY, currencyOperation.name())
                                     .contentType(DATA_FORMAT_JSON)
                     )
@@ -495,7 +498,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
 
             // then
             mockMvc.perform(
-                            MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME).param(ProductFilter.NAME_OPERATION_PROPERTY, nameTextOperation.name())
+                            MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME).param(ProductFilter.NAME_OPERATION_PROPERTY, nameTextOperation.name())
                                     .param(ProductFilter.PRICE_VALUE_PROPERTY, expectedProduct.getPriceValue().toString()).param(ProductFilter.PRICE_VALUE_OPERATION_PROPERTY, priceValueNumberOperation.name())
                                     .param(ProductFilter.PRICE_CURRENCY_PROPERTY, expectedProduct.getPriceCurrency().toString()).param(ProductFilter.PRICE_CURRENCY_OPERATION_PROPERTY, currencyOperation.name())
                                     .contentType(DATA_FORMAT_JSON)
@@ -537,7 +540,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(product_1, product_2)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(PaginationConfig.SORT, SortProductRequest.NAME_ASC.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(PaginationConfig.SORT, SortProductRequest.NAME_ASC.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -584,7 +587,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(product_2, product_1)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(PaginationConfig.SORT, SortProductRequest.NAME_DESC.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(PaginationConfig.SORT, SortProductRequest.NAME_DESC.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -631,7 +634,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(product_1, product_2)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(PaginationConfig.SORT, SortProductRequest.PRICE_ASC.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(PaginationConfig.SORT, SortProductRequest.PRICE_ASC.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -678,7 +681,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             when(productFilterViewRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(product_2, product_1)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(PaginationConfig.SORT, SortProductRequest.PRICE_DESC.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(PaginationConfig.SORT, SortProductRequest.PRICE_DESC.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -721,7 +724,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.NAME_PROPERTY, PRODUCT_NAME))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -737,7 +740,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.PRICE_VALUE_PROPERTY, "2.31"))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.PRICE_VALUE_PROPERTY, "2.31"))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -753,7 +756,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.PRICE_CURRENCY_PROPERTY, "PLN"))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.PRICE_CURRENCY_PROPERTY, "PLN"))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -769,7 +772,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.GENERAL_QUERY_PROPERTY, "name:equal=test").param(ProductFilter.NAME_PROPERTY, "test2"))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.GENERAL_QUERY_PROPERTY, "name:equal=test").param(ProductFilter.NAME_PROPERTY, "test2"))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -785,7 +788,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.GENERAL_QUERY_PROPERTY, "name:equal=test").param(ProductFilter.NAME_OPERATION_PROPERTY, "equal"))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.GENERAL_QUERY_PROPERTY, "name:equal=test").param(ProductFilter.NAME_OPERATION_PROPERTY, "equal"))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -801,7 +804,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.GENERAL_QUERY_PROPERTY, "price.value:equal=1.21").param(ProductFilter.PRICE_VALUE_PROPERTY, "3.55"))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.GENERAL_QUERY_PROPERTY, "price.value:equal=1.21").param(ProductFilter.PRICE_VALUE_PROPERTY, "3.55"))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -817,7 +820,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.GENERAL_QUERY_PROPERTY, "price.value:equal=2.11").param(ProductFilter.PRICE_VALUE_OPERATION_PROPERTY, "equal"))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.GENERAL_QUERY_PROPERTY, "price.value:equal=2.11").param(ProductFilter.PRICE_VALUE_OPERATION_PROPERTY, "equal"))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -833,7 +836,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.GENERAL_QUERY_PROPERTY, "price.currency:equal=PLN").param(ProductFilter.PRICE_CURRENCY_PROPERTY, "EUR"))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.GENERAL_QUERY_PROPERTY, "price.currency:equal=PLN").param(ProductFilter.PRICE_CURRENCY_PROPERTY, "EUR"))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -849,7 +852,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductsInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").param(ProductFilter.GENERAL_QUERY_PROPERTY, "price.currency:equal=USD").param(ProductFilter.PRICE_CURRENCY_OPERATION_PROPERTY, "equal"))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products").with(jwtToken()).param(ProductFilter.GENERAL_QUERY_PROPERTY, "price.currency:equal=USD").param(ProductFilter.PRICE_CURRENCY_OPERATION_PROPERTY, "equal"))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
 
@@ -879,7 +882,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.save(ArgumentMatchers.any())).thenReturn(expectedResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isCreated())
                     .andExpect(jsonPath("$.id", is(expectedResult.getId().toString())))
@@ -914,7 +917,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.createOwnProduct);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -929,7 +932,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.createOwnProduct);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -944,7 +947,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.createOwnProduct);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest());
 
@@ -959,7 +962,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.createOwnProduct);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest());
 
@@ -974,7 +977,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.createOwnProduct);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest());
 
@@ -989,7 +992,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.createOwnProduct);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest());
 
@@ -1004,7 +1007,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.createOwnProduct);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/products").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -1031,7 +1034,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), eq(false))).thenReturn(Optional.of(existed));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest());
 
@@ -1051,7 +1054,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), eq(false))).thenReturn(Optional.of(existed));
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest());
 
@@ -1071,7 +1074,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), eq(false))).thenReturn(Optional.of(existed));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest());
 
@@ -1086,7 +1089,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.updateOwnProduct);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isNotFound());
 
@@ -1106,7 +1109,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), eq(false))).thenReturn(Optional.of(existed));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isConflict())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -1134,7 +1137,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.save(ArgumentMatchers.any())).thenReturn(expected);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -1179,7 +1182,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.save(ArgumentMatchers.any())).thenReturn(expected);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -1224,7 +1227,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.save(ArgumentMatchers.any())).thenReturn(expected);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -1269,7 +1272,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.save(ArgumentMatchers.any())).thenReturn(expected);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -1307,7 +1310,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.deleteOwnProduct);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/products" + "/" + ID))
+            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/products" + "/" + ID).with(jwtToken()))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isNotFound());
 
@@ -1329,7 +1332,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.save(ArgumentMatchers.any())).thenReturn(expected);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/products" + "/" + ID)).andExpect(MockMvcResultMatchers.status().isNoContent());
+            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/products" + "/" + ID).with(jwtToken())).andExpect(MockMvcResultMatchers.status().isNoContent());
 
             verify(asyncProducer, times(1)).send(productMessageArgumentCaptor.capture());
             final var event = productMessageArgumentCaptor.getValue();
@@ -1355,7 +1358,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             permissions.add(Permission.getOwnProductInfo);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products" + "/" + ID))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products" + "/" + ID).with(jwtToken()))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isNotFound());
         }
@@ -1373,7 +1376,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.anyBoolean())).thenReturn(Optional.of(existed));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -1400,7 +1403,7 @@ class SecuredProductControllerTest extends SecuredProductApplicationTest {
             Mockito.when(productRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.anyBoolean())).thenReturn(Optional.empty());
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products" + "/" + ID).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/products" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isNotFound());
         }

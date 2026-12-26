@@ -25,6 +25,7 @@ import org.mockito.ArgumentMatchers;
 import org.mockito.Captor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -41,6 +42,7 @@ import static org.hamcrest.Matchers.is;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
+@Profile({"secured"})
 class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
 
     @Autowired
@@ -72,7 +74,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             when(orderRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedOrderResult)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -123,7 +125,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             when(orderRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedOrderResultDeleted)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").param(OrderFilter.IS_DELETED_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").with(jwtToken()).param(OrderFilter.IS_DELETED_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -178,7 +180,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(financeApiClient.convertMultipleRates(currencyConversionRequestCaptor.capture())).thenReturn(convertedCurrenciesResponse);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").param(OrderFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").with(jwtToken()).param(OrderFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -244,7 +246,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             when(orderRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedOrderResult)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").param(OrderFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").with(jwtToken()).param(OrderFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, Boolean.TRUE.toString()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -298,7 +300,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             when(orderRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedOrderResult)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").param(OrderFilter.NAME_PROPERTY, ORDER_NAME).param(OrderFilter.NAME_OPERATION_PROPERTY, operation.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").with(jwtToken()).param(OrderFilter.NAME_PROPERTY, ORDER_NAME).param(OrderFilter.NAME_OPERATION_PROPERTY, operation.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -351,7 +353,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             when(orderRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedOrderResult)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").param(OrderFilter.PRODUCTS_COUNT_PROPERTY, String.valueOf(productsCount)).param(OrderFilter.PRODUCTS_COUNT_OPERATION_PROPERTY, operation.name()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").with(jwtToken()).param(OrderFilter.PRODUCTS_COUNT_PROPERTY, String.valueOf(productsCount)).param(OrderFilter.PRODUCTS_COUNT_OPERATION_PROPERTY, operation.name()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
 
@@ -404,7 +406,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             when(orderRepository.findAll(ArgumentMatchers.any(Specification.class), ArgumentMatchers.any(Pageable.class))).thenReturn(new PageImpl<>(List.of(expectedOrderResult)));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").param(OrderFilter.NAME_PROPERTY, String.valueOf(productsCount)).param(OrderFilter.NAME_OPERATION_PROPERTY, textOperation.name())
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders").with(jwtToken()).param(OrderFilter.NAME_PROPERTY, String.valueOf(productsCount)).param(OrderFilter.NAME_OPERATION_PROPERTY, textOperation.name())
                             .param(OrderFilter.PRODUCTS_COUNT_PROPERTY, String.valueOf(productsCount)).param(OrderFilter.PRODUCTS_COUNT_OPERATION_PROPERTY, numberOperationRequest.name())
                             .contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
@@ -462,7 +464,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.anyBoolean())).thenReturn(Optional.of(expectedOrderResult));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -506,7 +508,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.eq(true))).thenReturn(Optional.of(expectedOrderResult));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).param(OrderFilter.IS_DELETED_PROPERTY, String.valueOf(true)).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).param(OrderFilter.IS_DELETED_PROPERTY, String.valueOf(true)).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -550,7 +552,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.eq(false))).thenReturn(Optional.of(expectedOrderResult));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).param(OrderFilter.IS_DELETED_PROPERTY, String.valueOf(false)).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).param(OrderFilter.IS_DELETED_PROPERTY, String.valueOf(false)).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -583,7 +585,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
         void shouldNotFindOrderById() throws Exception {
             permissions.add(Permission.getOwnOrderInfo);
 
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + ID).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isNotFound())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
         }
@@ -607,7 +609,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(financeApiClient.convertMultipleRates(currencyConversionRequestCaptor.capture())).thenReturn(List.of(expectedConvertedCurrencyResponse));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + expectedOrder.getId().toString()).param(OrderFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, String.valueOf(true)).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/orders" + "/" + expectedOrder.getId().toString()).with(jwtToken()).param(OrderFilter.SHOULD_CONVERT_CURRENCY_PROPERTY, String.valueOf(true)).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -671,7 +673,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(deletedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isNoContent());
 
             verify(orderRepository, times(1)).save(orderCaptor.capture());
@@ -695,7 +697,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.deleteOwnOrder);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/" + ID).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isNotFound())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
         }
@@ -704,7 +706,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
         void shouldNotDeleteOrderById_whenOrderDoesNotExists() throws Exception {
             permissions.add(Permission.deleteOwnOrder);
 
-            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/" + ID).contentType(DATA_FORMAT_JSON))
+            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isNotFound())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
         }
@@ -740,7 +742,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.saveAll(ArgumentMatchers.any())).thenReturn(List.of(deletedOrderResult_1, deletedOrderResult_2));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/remove").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(orderIds)))
+            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/remove").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(orderIds)))
                     .andExpect(MockMvcResultMatchers.status().isNoContent());
 
             verify(orderRepository, times(1)).saveAll(ordersCaptor.capture());
@@ -782,7 +784,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.findAllByIdInAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.anyBoolean())).thenReturn(List.of(expectedOrderResult_1));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/remove").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(orderIds)))
+            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/remove").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(orderIds)))
                     .andExpect(MockMvcResultMatchers.status().isNotFound())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
         }
@@ -795,7 +797,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
 
             permissions.add(Permission.deleteOwnOrder);
 
-            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/remove").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(orderIds)))
+            mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/orders" + "/remove").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(orderIds)))
                     .andExpect(MockMvcResultMatchers.status().isNotFound())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
         }
@@ -823,7 +825,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isCreated())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -863,7 +865,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.createOwnOrder);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -878,7 +880,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.createOwnOrder);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -893,7 +895,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.createOwnOrder);
 
             // when && then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -913,7 +915,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -928,7 +930,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.createOwnOrder);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -944,7 +946,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.createOwnOrder);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -960,7 +962,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.createOwnOrder);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -976,7 +978,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.createOwnOrder);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -993,7 +995,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             permissions.add(Permission.createOwnOrder);
 
             // when & then
-            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
+            mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/orders").with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(request)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -1027,7 +1029,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedUpdatedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -1055,7 +1057,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedUpdatedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.status().isBadRequest())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -1075,7 +1077,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.anyBoolean())).thenReturn(Optional.empty());
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + ID).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + ID).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.status().isNotFound())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -1098,7 +1100,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.findByIdAndCreatedByAndIsDeleted(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.anyBoolean())).thenReturn(Optional.of(expectedOrderResult));
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.status().isConflict())
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON));
 
@@ -1126,7 +1128,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedUpdatedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -1189,7 +1191,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedUpdatedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -1221,7 +1223,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedUpdatedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -1269,7 +1271,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedUpdatedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))
@@ -1326,7 +1328,7 @@ class SecuredOrderControllerTest extends SecuredOrderApplicationTest {
             Mockito.when(orderRepository.save(ArgumentMatchers.any())).thenReturn(expectedUpdatedOrderResult);
 
             // then
-            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+            mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/orders" + "/" + expectedOrderResult.getId().toString()).with(jwtToken()).contentType(DATA_FORMAT_JSON).content(objectMapper.writeValueAsString(updateRequest)))
                     .andExpect(MockMvcResultMatchers.content().contentType(DATA_FORMAT_JSON))
                     .andExpect(MockMvcResultMatchers.status().isOk())
                     .andExpect(jsonPath("$.id", is(expectedOrderResult.getId().toString())))

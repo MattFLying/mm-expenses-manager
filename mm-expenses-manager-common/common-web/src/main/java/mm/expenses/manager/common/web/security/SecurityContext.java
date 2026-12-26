@@ -17,7 +17,7 @@ import java.util.*;
 public final class SecurityContext extends AbstractAuthenticationToken {
 
     private static final String EMAIL = "email";
-    private static final String USERNAME = "preferred_username";
+    private static final String USERNAME = "username";
     private static final String SYSTEM_EMAIL = "system@internal";
     private static final String SYSTEM_SPI_EMAIL = "system-spi@internal";
 

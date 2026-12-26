@@ -1,5 +1,7 @@
 package mm.expenses.manager.keycloak.token;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import mm.expenses.manager.common.utils.config.ObjectMapperConfig;
 import mm.expenses.manager.common.utils.security.Permission;
 import mm.expenses.manager.keycloak.exception.KeycloakSpiException;
 import mm.expenses.manager.keycloak.http.UserHttpClient;
@@ -37,6 +39,9 @@ public class TokenMapperTest {
     private UserHttpClient userClient;
 
     @Mock
+    private PermissionsToTokenEncryptor encryptor;
+
+    @Mock
     private Config.Scope configScope;
 
     @Mock
@@ -57,6 +62,8 @@ public class TokenMapperTest {
     @Mock
     private ClientSessionContext clientSessionContext;
 
+    private ObjectMapper objectMapper = ObjectMapperConfig.objectMapper();
+
     private TokenMapper tokenMapper;
 
     @BeforeEach
@@ -66,6 +73,10 @@ public class TokenMapperTest {
         final var userClientField = TokenMapper.class.getDeclaredField("userClient");
         userClientField.setAccessible(true);
         userClientField.set(tokenMapper, userClient);
+
+        final var encryptorField = TokenMapper.class.getDeclaredField("encryptor");
+        encryptorField.setAccessible(true);
+        encryptorField.set(tokenMapper, encryptor);
     }
 
     @Test
@@ -86,7 +97,7 @@ public class TokenMapperTest {
     @ParameterizedTest
     public void shouldSetClaimSuccessfullyWithPermissions(final Permission permission) throws Throwable {
         // given
-        final var permissions = Map.of(permission.getGroup().toString(), Set.of(permission));
+        final var permissions = Map.of(permission.getGroup().toString(), Set.of(permission.name()));
         final var userResponse = new UserResponse();
         userResponse.setId(USER_INTERNAL_ID);
         userResponse.setPermissions(permissions);
@@ -99,12 +110,15 @@ public class TokenMapperTest {
         when(userClient.getUser(UUID.fromString(USER_KEYCLOAK_ID))).thenReturn(userResponse);
         when(idToken.getOtherClaims()).thenReturn(otherClaims);
 
+        final var permissionsAsString = objectMapper.writeValueAsString(permissions);
+        when(encryptor.encrypt(any())).thenReturn(permissionsAsString);
+
         // when
         setClaimByReflection(idToken, mappingModel, userSession, keycloakSession, clientSessionContext);
 
         // then
-        assertThat(otherClaims).containsEntry("userInternalId", USER_INTERNAL_ID.toString());
-        assertThat(otherClaims).containsEntry("permissions", permissions);
+        assertThat(otherClaims).containsEntry("user_internal_id", USER_INTERNAL_ID.toString());
+        assertThat(otherClaims).containsEntry("access", permissionsAsString);
     }
 
     @Test
@@ -126,8 +140,8 @@ public class TokenMapperTest {
         setClaimByReflection(idToken, mappingModel, userSession, keycloakSession, clientSessionContext);
 
         // then
-        assertThat(otherClaims).containsEntry("userInternalId", USER_INTERNAL_ID.toString());
-        assertThat(otherClaims).doesNotContainKey("permissions");
+        assertThat(otherClaims).containsEntry("user_internal_id", USER_INTERNAL_ID.toString());
+        assertThat(otherClaims).doesNotContainKey("access");
     }
 
     @Test

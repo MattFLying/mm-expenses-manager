@@ -2,6 +2,7 @@ package mm.expenses.manager.common.web.security.token;
 
 import mm.expenses.manager.common.utils.security.Permission;
 import mm.expenses.manager.common.utils.security.PermissionGroup;
+import mm.expenses.manager.common.web.exception.security.UnknownGrantedAuthorityException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.util.Assert;
 
@@ -9,17 +10,22 @@ import org.springframework.util.Assert;
  * Custom {@link GrantedAuthority} implementation to handle permissions and their details created
  * during authentication in APIs usages.
  */
-final class CustomGrantedAuthority implements GrantedAuthority {
+public final class CustomGrantedAuthority implements GrantedAuthority {
 
     private final Permission permission;
     private final PermissionGroup group;
     private final String role;
 
-    CustomGrantedAuthority(final Permission permission) {
+    public CustomGrantedAuthority(final String permission) {
         Assert.notNull(permission, "A granted permission is required");
-        this.permission = permission;
-        this.group = permission.getGroup();
-        this.role = permission.getRole();
+
+        try {
+            this.permission = Permission.valueOf(permission);
+            this.group = this.permission.getGroup();
+            this.role = this.permission.getRole();
+        } catch (final IllegalArgumentException exception) {
+            throw new UnknownGrantedAuthorityException(permission, exception);
+        }
     }
 
     public PermissionGroup getGroup() {

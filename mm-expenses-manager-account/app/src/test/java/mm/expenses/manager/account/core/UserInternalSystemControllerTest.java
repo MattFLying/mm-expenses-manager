@@ -38,7 +38,7 @@ class UserInternalSystemControllerTest extends AccountApplicationTest {
             final var expectedPermission = Permission.getUserInfo;
             final var expectedGroup = expectedPermission.getGroup();
             expectedUser.setPermissions(new UserPermissions(Map.of(
-                    expectedPermission.getGroup().toString(), Set.of(expectedPermission)
+                    expectedPermission.getGroup().toString(), Set.of(expectedPermission.name())
             )));
 
             final var systemUserId = UUID.randomUUID();

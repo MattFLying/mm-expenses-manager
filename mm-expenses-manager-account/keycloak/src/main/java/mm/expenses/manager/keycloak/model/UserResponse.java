@@ -3,7 +3,6 @@ package mm.expenses.manager.keycloak.model;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import mm.expenses.manager.common.utils.security.Permission;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,6 +28,6 @@ public class UserResponse {
 
     private String lastModifiedAt;
 
-    private Map<String, Set<Permission>> permissions = new HashMap<>();
+    private Map<String, Set<String>> permissions = new HashMap<>();
 
 }
