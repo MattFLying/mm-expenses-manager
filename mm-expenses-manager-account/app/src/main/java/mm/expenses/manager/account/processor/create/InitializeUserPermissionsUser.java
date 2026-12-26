@@ -57,7 +57,7 @@ final class InitializeUserPermissionsUser extends CreateUserChain {
 
         final var permissions = new UserPermissions();
         initialPermissions.forEach((group, permissionList) -> {
-            permissions.put(group.name(), new HashSet<>(permissionList));
+            permissions.put(group.name(), new HashSet<>(permissionList.stream().map(Permission::name).collect(Collectors.toSet())));
         });
 
         user.setPermissions(permissions);

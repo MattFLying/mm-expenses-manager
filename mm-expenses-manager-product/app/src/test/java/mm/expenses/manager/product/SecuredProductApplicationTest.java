@@ -4,6 +4,7 @@ import mm.expenses.manager.common.async.AsyncMessageProducer;
 import mm.expenses.manager.common.utils.security.Permission;
 import mm.expenses.manager.common.web.security.CurrentUserProvider;
 import mm.expenses.manager.common.web.security.SecurityContext;
+import mm.expenses.manager.common.web.security.token.CustomGrantedAuthority;
 import mm.expenses.manager.product.client.FinanceApiClient;
 import mm.expenses.manager.product.core.ProductRepository;
 import mm.expenses.manager.product.currency.PriceConverter;
@@ -16,6 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.rules.SpringClassRule;
 import org.springframework.test.context.junit4.rules.SpringMethodRule;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -23,6 +25,7 @@ import java.util.UUID;
 
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 @AutoConfigureMockMvc
 public class SecuredProductApplicationTest extends ProductApplicationSpringTest {
@@ -75,6 +78,17 @@ public class SecuredProductApplicationTest extends ProductApplicationSpringTest 
         reset(productRepository);
         reset(asyncProducer);
         permissions.clear();
+    }
+
+    protected RequestPostProcessor jwtToken() {
+        return jwt().authorities(
+                new CustomGrantedAuthority(
+                        permissions.stream()
+                                .findFirst()
+                                .orElseThrow()
+                                .name()
+                )
+        );
     }
 
 }

@@ -1,22 +1,20 @@
 package mm.expenses.manager.finance;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import junitparams.JUnitParamsRunner;
+import mm.expenses.manager.common.async.AsyncMessageProducer;
 import org.junit.ClassRule;
 import org.junit.Rule;
-import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit4.rules.SpringClassRule;
 import org.springframework.test.context.junit4.rules.SpringMethodRule;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.Mockito.reset;
+
 @AutoConfigureMockMvc
-@RunWith(JUnitParamsRunner.class)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = FinanceApplication.class)
-public class FinanceApplicationTest extends BaseInitTest {
+public class FinanceApplicationTest extends FinanceApplicationSpringTest {
 
     public static final MediaType DATA_FORMAT_JSON = MediaType.APPLICATION_JSON;
 
@@ -31,7 +29,12 @@ public class FinanceApplicationTest extends BaseInitTest {
     @Autowired
     protected MockMvc mockMvc;
 
-    @Autowired
-    protected ObjectMapper objectMapper;
+    @MockitoBean
+    protected AsyncMessageProducer asyncProducer;
+
+    @Override
+    protected void setupAfterEachTest() {
+        reset(asyncProducer);
+    }
 
 }

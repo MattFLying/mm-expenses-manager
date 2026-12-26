@@ -12,7 +12,8 @@ import java.util.Objects;
  */
 @RequiredArgsConstructor
 public enum SecurityExceptionMessage implements ExceptionType {
-    UNAUTHORIZED_IN_CONTEXT("security-unauthorized-in-current-context-error", "Unauthorized to perform this operation.");
+    UNAUTHORIZED_IN_CONTEXT("security-unauthorized-in-current-context-error", "Unauthorized to perform this operation."),
+    UNKNOWN_PERMISSION("security-unknown-permission-error", "Unknown permission: %s");
 
     private final String code;
     private final String message;

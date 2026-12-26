@@ -3,6 +3,7 @@ package mm.expenses.manager.common.web.security;
 import mm.expenses.manager.common.web.config.SecurityRequestConfig;
 import mm.expenses.manager.common.web.security.token.CustomJwtAuthenticationConverter;
 import mm.expenses.manager.common.web.security.token.TokenAuthenticationFilter;
+import mm.expenses.manager.common.web.security.token.permissions.TokenSecretConfig;
 import mm.expenses.manager.common.web.security.unsecured.UnsecuredAuthenticationFilter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,7 @@ class SecurityImportSelectorTest {
         // then
         assertThat(imports).isNotNull();
         assertThat(imports).containsExactlyInAnyOrder(
+                TokenSecretConfig.class.getName(),
                 CurrentUserProvider.class.getName(),
                 ResourceServerSecuredConfig.class.getName(),
                 TokenAuthenticationFilter.class.getName(),

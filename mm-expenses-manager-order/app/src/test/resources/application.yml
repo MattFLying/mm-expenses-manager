@@ -10,7 +10,7 @@ app:
       email: test
       role: test
     api:
-      url: /api
+      url: /api/v1
       ui-url: ${app.configuration.api.url}/ui
       disable-default-url: true
     database:
@@ -24,6 +24,8 @@ app:
         db-schema: em_order
         username: admin
         password: gP_h3cS!Lqu-4
+    security:
+      enabled: false
     pagination:
       min-page-number: 0
       default-page-size: 10

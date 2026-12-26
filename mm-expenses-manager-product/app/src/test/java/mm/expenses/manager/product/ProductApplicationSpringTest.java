@@ -19,7 +19,7 @@ import static mm.expenses.manager.product.processor.ProductHelper.DEFAULT_CURREN
 @RunWith(JUnitParamsRunner.class)
 @ContextConfiguration(initializers = ConfigDataApplicationContextInitializer.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = ProductApplication.class)
-public class ProductApplicationSpringTest extends BaseInitTest {
+public abstract class ProductApplicationSpringTest extends BaseInitTest {
 
     @Autowired
     protected ObjectMapper objectMapper;

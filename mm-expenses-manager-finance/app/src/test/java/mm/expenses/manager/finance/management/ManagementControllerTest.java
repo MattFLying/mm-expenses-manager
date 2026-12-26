@@ -41,7 +41,6 @@ class ManagementControllerTest extends FinanceApplicationTest {
         reset(exchangeRateTrailService);
     }
 
-
     @Nested
     class FetchAndSaveHistoricCurrencies {
 

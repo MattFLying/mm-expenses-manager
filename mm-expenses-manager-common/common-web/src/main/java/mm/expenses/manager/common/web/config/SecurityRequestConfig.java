@@ -5,7 +5,7 @@ package mm.expenses.manager.common.web.config;
  */
 public final class SecurityRequestConfig {
 
-    public static final String SECURITY_ENABLED_PROPERTY_PATH = "app.configuration.security-enabled";
+    public static final String SECURITY_ENABLED_PROPERTY_PATH = "app.configuration.security.enabled";
 
     public static final String DEFAULT_KEYCLOAK_URL = "http://localhost:8182";
     public static final String DEFAULT_KEYCLOAK_REALM = "em-app-realm";

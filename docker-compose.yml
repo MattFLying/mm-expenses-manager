@@ -99,6 +99,7 @@ services:
     volumes:
       - ./mm-expenses-manager-account/keycloak/config/realm-config.json:/opt/keycloak/data/import/realm-config.json
       - ./mm-expenses-manager-account/keycloak/target/mm-expenses-manager-account-keycloak-${APP_VERSION}.jar:/opt/keycloak/providers/mm-expenses-manager-account-keycloak-${APP_VERSION}.jar
+      - ./secrets/token-secret.key:/opt/keycloak/secrets/token-secret.key:ro # temporarily solution, in future planned to load secret key from Vault
     depends_on:
       - postgres
       - kafka

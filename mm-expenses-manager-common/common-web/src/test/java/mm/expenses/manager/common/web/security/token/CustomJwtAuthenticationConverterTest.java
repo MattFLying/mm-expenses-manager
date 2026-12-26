@@ -5,6 +5,7 @@ import mm.expenses.manager.common.utils.security.Permission;
 import mm.expenses.manager.common.utils.security.UserPermissions;
 import mm.expenses.manager.common.utils.security.UserSimpleInterface;
 import mm.expenses.manager.common.web.config.SecurityRequestConfig;
+import mm.expenses.manager.common.web.security.token.permissions.DecryptPermissionsFromToken;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +19,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,16 +34,20 @@ class CustomJwtAuthenticationConverterTest {
     @Mock
     private UserSimpleInterface.SimpleUser simpleUser;
 
+    @Mock
+    private DecryptPermissionsFromToken decryptor;
+
     private CustomJwtAuthenticationConverter converter;
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withUserConfiguration(CustomJwtAuthenticationConverter.class)
             .withBean(UserSimpleInterface.class, () -> userRepository)
-            .withBean(HttpServletRequest.class, () -> httpServletRequest);
+            .withBean(HttpServletRequest.class, () -> httpServletRequest)
+            .withBean(DecryptPermissionsFromToken.class, () -> decryptor);
 
     @BeforeEach
     void setUp() {
-        converter = new CustomJwtAuthenticationConverter(userRepository, httpServletRequest);
+        converter = new CustomJwtAuthenticationConverter(userRepository, httpServletRequest, decryptor);
     }
 
     @EnumSource
@@ -53,6 +59,7 @@ class CustomJwtAuthenticationConverterTest {
 
         final var jwt = Jwt.withTokenValue("token")
                 .header("alg", "none")
+                .claim("user_internal_id", internalUserId)
                 .subject(keycloakUserId.toString())
                 .build();
 
@@ -60,7 +67,7 @@ class CustomJwtAuthenticationConverterTest {
         when(simpleUser.getId()).thenReturn(internalUserId);
 
         final var permissionsMap = new UserPermissions();
-        permissionsMap.put(permission.getGroup().name(), Set.of(permission));
+        permissionsMap.put(permission.getGroup().name(), Set.of(permission.name()));
         when(simpleUser.getPermissions()).thenReturn(permissionsMap);
 
         when(httpServletRequest.getHeaderNames()).thenReturn(Collections.enumeration(List.of("X-Test-Header")));
@@ -68,6 +75,8 @@ class CustomJwtAuthenticationConverterTest {
 
         final var paramMap = Map.of("param1", new String[]{"val1"});
         when(httpServletRequest.getParameterMap()).thenReturn(paramMap);
+
+        when(decryptor.decrypt(any(Jwt.class))).thenReturn(permissionsMap);
 
         // when
         final var securityContext = converter.convert(jwt);

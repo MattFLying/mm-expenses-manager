@@ -4,7 +4,6 @@ app:
     version: @project.version@
     description: @project.description@
     active-profile: @active-profile@
-    security-enabled: true
     port: 8185
     scheduled-thread-pool-size: 100
     contact:
@@ -29,6 +28,13 @@ app:
       realm: em-app-realm
       oauth:
         client-id: em-api-client
+    security:
+      enabled: true
+      allow-parent-search: true
+      root-secret-directory-name: secrets
+      secret-filename: token-secret.key
+      token-secret-path: ./${app.configuration.security.root-secret-directory-name}/${app.configuration.security.secret-filename}
+      claim-name: access
     cache:
       type: simple # 'simple' or 'redis'
       clear-cron: "0 0 * ? * *" # every 1h
